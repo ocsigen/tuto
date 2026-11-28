@@ -395,7 +395,7 @@ An important feature missing from this tutorial is the ability
 to call server functions from the client-side program ("server functions").
 You can find a quick description of this
 in {{!page-"how-to-call-a-server-side-function-from-client-side"}this mini HOWTO} or
-in {{:https://ocsigen.org/eliom/latest/clientserver-communication.html#rpc}Eliom's manual}.
+in {{:https://ocsigen.org/eliom/12.1/clientserver-communication.html#rpc}Eliom's manual}.
 
 {2 Services}
 

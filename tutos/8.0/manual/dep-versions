@@ -1,0 +1,9 @@
+;; The releases this tutorial describes, one <project>=<version> per line, as
+;; deployed on ocsigen.org: Ocsigen Start 8, which needs Eliom 12 and Ocsigen
+;; Server 7. The CI passes them to `wodoc build --dep-version`, so that the
+;; links of 8.0 go to these docs rather than to the latest ones, which name the
+;; modules under their wrapper (Eliom.Content, not Eliom_content).
+eliom=12.1
+ocsigenserver=7.0
+ocsigen-start=8.0
+ocsigen-toolkit=4.2

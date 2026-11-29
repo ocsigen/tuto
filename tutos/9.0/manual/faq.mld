@@ -262,10 +262,13 @@ let%server links =
 
 [Eliom.Service.reload_action] links to the current page, whatever its
 URL. In a client-server application, clicking a link towards a service of
-the application changes page without leaving the client-side program. For a
-service that does not send a page of the application (a file, JSON...), add
-[~xhr:false]: otherwise the client-side program first requests it, then is
-told to leave the application and load it again. See
+the application changes page without leaving the client-side program.
+Eliom makes plain links towards the services that never send a page of the
+application (registered with [File], [String], [Html]...). A
+service registered with [Any] may send either: when it does not send a page
+of the application (a file, JSON...), add [~xhr:false] to its links.
+Otherwise the client-side program first requests it, then is told to leave
+the application and load it again, and the service runs twice. See
 {{!/eliom/server/services/page-links}links and forms}.
 
 {2:forms How do I write a form?}

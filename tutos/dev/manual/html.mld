@@ -106,7 +106,7 @@ function.
 If the node has been created with [Eliom.Content.Html.D],
 the conversion function will return the exact DOM node that exists
 in the page (and always the same one). If this "D" node is created
-server-side, Eliom will automatically add a identifier in the HTML
+server-side, Eliom will automatically add an identifier in the HTML
 page to be able to find it back.
 
 Example:
@@ -127,9 +127,9 @@ let%server create_widget () =
 Here, [d] must be a "D" node, as we want to bind click events on
 the actual node (that is already in the page), not create a new one.
 
-Remember to use "D" nodes if you want to use it in a injection
+Remember to use "D" nodes if you want to use it in an injection
 ([~%d]). If you do not want to bother about "D" or "F" nodes, use "D"
-nodes by default (even if it will generate too much identifiers in the page).
+nodes by default (even if it will generate too many identifiers in the page).
 But remember that, the DOM semantics implies that "D" nodes cannot be
 inserted twice in a page.
 

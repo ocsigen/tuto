@@ -157,8 +157,8 @@ in order to retrieve raw JSON and bypass POST parameters decoding.
 
 - PUT method will be used to update an existing resource. An error will be
 returned if no resource matches the identifier. We don't need to define POST
-parameters: PUT services take [Eliom.Parameter.raw_post_data] as default
-content.
+parameters: PUT and DELETE services can only receive their body as
+[Eliom.Parameter.raw_post_data].
 
 - DELETE method will be used to delete a resource. Deleting a location that
 does not exist also succeeds: DELETE is idempotent.

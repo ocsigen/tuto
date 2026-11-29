@@ -57,5 +57,5 @@ password instead ({{!/ocsigen-start/page-index}Ocsigen Start} does it for you).
 
  Ocsipersist implements simple typed key/value tables.
  It can use different backends (SQLite, PostgreSQL or DBM).
- For more information see {!Ocsipersist.table}.
+ For more information see {!Ocsipersist.Polymorphic}.
 {%wodoc:end%}

@@ -32,6 +32,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check that the pinned versions are deployed
+        # A version that a tutorial pins (tutos/<v>/manual/dep-versions) and
+        # that is not on ocsigen.org would make all its links into that project
+        # dead, with a green build.
+        run: |
+          grep -hs '^[^;]' tutos/*/manual/dep-versions | while read -r pin; do
+            url="https://raw.githubusercontent.com/ocsigen/${pin%%=*}/gh-pages/${pin#*=}/index.html"
+            curl -fsS --retry 3 -o /dev/null "$url" ||
+              { echo "::error::no docs deployed for $pin ($url)"; exit 1; }
+          done
+
       - name: Set up OCaml
         uses: ocaml/setup-ocaml@v3
         with:
@@ -64,58 +75,33 @@ jobs:
         # symlink and the project-root files (the index.html redirect to latest/,
         # the 404.html that sends a missing page to its version's index, and
         # versions.json, which drives the in-page version <select> and which the
-        # dev build refreshes). .nojekyll so GitHub Pages serves the odoc output
-        # verbatim (underscored dirs, no Jekyll build). The site goes to
-        # _doc-site/tuto/, as on ocsigen.org, so that the next step can lay out
-        # the other projects next to it.
+        # dev build refreshes). A version with a dep-versions file links to the
+        # docs of the releases it lists (8.0), the others to the latest docs of
+        # each project (9.0) or to their dev docs (dev).
+        # .nojekyll so GitHub Pages serves the odoc output verbatim
+        # (underscored dirs, no Jekyll build).
         run: |
           for v in 9.0 8.0 dev; do
-            latest=
-            if [ "$v" = 9.0 ]; then latest=--latest; fi
+            extra=
+            if [ "$v" = 9.0 ]; then extra=--latest; fi
+            pins="tutos/$v/manual/dep-versions"
+            if [ -f "$pins" ]; then
+              extra="$extra $(sed -n '/^[^;]/s/^/--dep-version /p' "$pins")"
+            fi
             opam exec -- wodoc build --config doc/wodoc \
               --menu https://ocsigen.org/doc/menu.html \
-              --out "$PWD/_doc-site/tuto/$v" --label "$v" \
+              --out "$PWD/_doc-site/$v" --label "$v" \
               --mld-dir "tutos/$v/manual" --nav "tutos/$v/manual/nav" \
-              --strict-refs $latest
+              --strict-refs $extra
             # manual-only: the version landing redirects to the first page (intro)
             printf '<!DOCTYPE html><meta http-equiv="refresh" content="0; url=intro.html">\n' \
-              > "_doc-site/tuto/$v/index.html"
+              > "_doc-site/$v/index.html"
           done
-          touch _doc-site/tuto/.nojekyll
-
-      - name: Requalify links into wrapped projects
-        # A manual written against an older release names modules by their flat
-        # name (Eliom_registration), but the current release deploys them under
-        # its wrapper (Eliom/Registration), so these links miss. requalify-xrefs
-        # rewrites each one to the wrapped path whose target exists. It probes
-        # the target trees next to ours: lay out the deployed `latest` and `dev`
-        # of each wrapped project, as empty files since only their existence is
-        # checked, then rewrite tuto's pages in place. Any failure stops the job
-        # before the deploy, which keeps the published site as it is.
-        shell: bash
-        run: |
-          for p in eliom ocsigen-toolkit ocsigen-start ocsigenserver; do
-            g="$RUNNER_TEMP/gh-pages-$p"
-            git clone --quiet --depth 1 --filter=blob:none --no-checkout \
-              --branch gh-pages "https://github.com/ocsigen/$p.git" "$g"
-            # `latest` must be a symlink to a version directory
-            git -C "$g" ls-tree HEAD latest | grep -q '^120000 '
-            latest=$(git -C "$g" cat-file -p HEAD:latest)
-            [[ "$latest" =~ ^[0-9A-Za-z_-][0-9A-Za-z._-]*$ ]]
-            mkdir -p "_doc-site/$p"
-            ln -s "$latest" "_doc-site/$p/latest"
-            git -C "$g" ls-tree -r -z --name-only HEAD -- "$latest" dev > "$g.files"
-            (cd "_doc-site/$p" &&
-             sed -z 's|/[^/]*$||' "$g.files" | sort -zu | xargs -0 mkdir -p &&
-             xargs -0 touch < "$g.files")
-          done
-          opam exec -- wodoc requalify-xrefs --site _doc-site \
-            --wrapped eliom=Eliom --wrapped ocsigen-toolkit=Ot \
-            --wrapped ocsigen-start=Os --wrapped ocsigenserver=Ocsigen
+          touch _doc-site/.nojekyll
 
       - name: Deploy to gh-pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
-          folder: _doc-site/tuto
+          folder: _doc-site
           clean: true

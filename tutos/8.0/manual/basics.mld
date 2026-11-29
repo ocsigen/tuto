@@ -329,7 +329,7 @@ let pathless_service =
 ]}
 
 More information
-{{:https://ocsigen.org/eliom/latest/server-services.html#pathless}in the manual}.
+{{:https://ocsigen.org/eliom/12.1/server-services.html#pathless}in the manual}.
 
 {2 External services}
 Use {!Eliom_service.extern} to create

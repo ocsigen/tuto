@@ -1094,7 +1094,7 @@ session, a group of sessions, or even a client side process (if you
 have a client side program running).  It works exactly like the scope
 of Eliom references.  To do that, just add the optional parameter
 [~scope] to the registration function.  By default, the value is
-[Eliom.Common.global_scope] (visible for everyone).  Other possible
+[Eliom.Common.site_scope] (visible for everyone).  Other possible
 values: [Eliom.Common.default_session_scope], [Eliom.Common.default_group_scope],
 or [Eliom.Common.default_process_scope].
 

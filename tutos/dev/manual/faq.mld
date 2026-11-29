@@ -891,8 +891,9 @@ manual.
 {2:change_page How do I change page from client-side code?}
 
 Call {!Eliom.Client.change_page} with the service and its parameters (GET
-then POST). It works for any service, and generates the page on the client
-when the service is registered there:
+then POST). It works for any service that is not an OCaml service
+(registered with [Ocaml]), and generates the page on the client when the
+service is registered there:
 
 {@ocaml[
 let%client go_to_item id = Eliom.Client.change_page ~service:item_page id ()
@@ -1061,8 +1062,9 @@ With Ocsigen Start, you have nothing to do: when the server-side state of
 the tab is lost (server restarted, session closed or expired), the client
 restarts the application.
 
-Otherwise, reading from a channel raises [Eliom.Comet.Channel_full] or
-[Eliom.Comet.Channel_closed] when the server has lost it, and
+Otherwise, reading from a channel raises [Eliom.Comet.Channel_closed] when
+the server has lost it ([Eliom.Comet.Channel_full] means that messages
+were lost because the client fell too far behind), and
 {!Eliom.Comet.set_handle_exn_function} sets what to do for other errors.
 The simplest is to reload the page:
 
@@ -1200,8 +1202,9 @@ let%rpc delete_photo (photo : int64) : unit Lwt.t =
 [~allow] and [~deny] restrict access to groups of users. The
 [Opt] versions ({!Os.Session.Opt.connected_fun}) also accept users who are
 not connected, with [None]. In the [os] template, pages use
-[Myapp_page.Opt.connected_page], which also displays a connection
-form when needed.
+[Myapp_page.Opt.connected_page], and the header added by
+[Myapp_container.page] shows the connection box to users who are not
+connected.
 
 {2:current_user How do I know who the current user is?}
 

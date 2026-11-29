@@ -147,7 +147,7 @@ v}
 {%wodoc:end%}
 The following code shows how to create a service that answers
 for requests at URL [http://.../aaa/bbb], by invoking an
-Ocaml function [f] of type:
+OCaml function [f] of type:
 
 {@ocaml[
 
@@ -195,7 +195,8 @@ In this section, we will show how to compile and run a {e server-side only} Web 
 This section shows how to build your own executable, with Ocsigen Server linked
 in as a library, without a configuration file.
 
-Run the following commands:
+Run the following commands in a directory other than the one of the
+[mysite] project created above ([dune init] would add files to it):
 {v
 opam install ocsipersist-sqlite-config eliom
 dune init project --kind=executable mysite
@@ -212,9 +213,8 @@ v}
 Add libraries [ocsipersist-sqlite], [eliom.server] and
 [ocsigenserver.ext.staticmod] to the [libraries] field of file [bin/dune].
 
-Copy the definition and registration of service [myservice] at the beginning 
-of file [bin/main.ml],
-and replace the call to [Ocsigen.Server.start] by the following lines.
+Replace the content of file [bin/main.ml] by the definition and
+registration of service [myservice], followed by these lines.
 [Ocsipersist_settings.set_db_file] gives the SQLite file where Eliom keeps its
 persistent data, as [<database file="..."/>] does in a configuration file:
 
@@ -243,6 +243,7 @@ Open URL [http://localhost:8080/aaa/bbb] with your browser.
 Alternatively, you can compile your site as an {e Eliom module} (an OCaml
 library containing your services), and have the [ocsigenserver] command load
 it dynamically, as specified in a configuration file.
+Again, start from a new directory:
 
 {v
 opam install ocsipersist-sqlite-config eliom
@@ -400,15 +401,15 @@ from the corresponding submodule of
 {%wodoc:div%}
 {t
  | {{!Eliom.Registration.Html}Html} | Services returning typed HTML pages |
- | {{!Eliom.Registration.Html}Html_text} | Services returning untyped HTML pages as strings |
+ | {{!Eliom.Registration.Html_text}Html_text} | Services returning untyped HTML pages as strings |
  | {{!Eliom.Registration.App}App} | Apply this functor to generate registration functions for services belonging to an Eliom client/server application. These services also return typed HTML pages, but Eliom will automatically add the client-side program as a JS file, and all the data needed (values of all injections, etc.) |
- | {{!Eliom.Registration.Flow5}Flow} | Services returning portions of HTML pages. |
+ | {{!Eliom.Registration.Flow5}Flow5} | Services returning portions of HTML pages. |
  | {{!Eliom.Registration.Action}Action} | Services performing actions (server side effects) with or without reloading the page (e.g. login, logout, payment, modification of user information...) |
- | {{!Eliom.Registration.File}Files} | Serve files from the server hard drive |
- | {{!Eliom.Registration.Ocaml}Ocaml} | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for server functions -- see below) |
+ | {{!Eliom.Registration.File}File} | Serve files from the server hard drive |
+ | {{!Eliom.Registration.Ocaml}Ocaml} | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for the remote procedure calls of client-server apps) |
  | {{!Eliom.Registration.String}String} | Services returning any OCaml string (array of byte) |
  | {{!Eliom.Registration.module-Redirection}Redirection} | Services returning an HTTP redirection to another service |
- | {{!Eliom.Registration.Any}Any} | To be used to make the service chose what it sends. Call function [send] from the corresponding module to choose the output. |
+ | {{!Eliom.Registration.Any}Any} | To be used to make the service choose what it sends. Call function [send] from the corresponding module to choose the output. |
  | {{!Eliom.Registration.Customize}Customize} | Apply this functor to define your own registration module |
 }
 {%wodoc:end%}
@@ -475,7 +476,7 @@ Eliom.Parameter.(set string "s")
    (* /path?s=toto&s=titi&s=bobo *)
 
 Eliom.Parameter.(list "l" (int "i"))
-   (* /path?l[0]=11&l[1]=2&l[2]=42 *)
+   (* /path?l.i[0]=11&l.i[1]=2&l.i[2]=42 *)
 
 Eliom.Parameter.(suffix (int "year" ** int "month"))
    (* /path/2012/09 *)
@@ -519,9 +520,9 @@ Use this to make a functionality available from all pages
 The name can be specified manually
 using the [~name] optional parameter, otherwise, a random name is
 generated automatically.
-This is also used to implement server functions (see below).
 If you are programming a client-server Eliom app, you will often prefer
-remote procedure calls (`let%rpc`).
+remote procedure calls ([let%rpc]), which are implemented with pathless
+services.
 
 {%wodoc:@ class=server%}
 {@ocaml[
@@ -557,7 +558,7 @@ links or forms towards external Web sites as if they were Eliom services.
 Use service {{!Eliom.Service.static_dir}(Eliom.Service.static_dir ())}
 to create links towards static files (see example below for images).
 
-Use service {!Eliom.Service.reload_action} and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call {!Os.Lib.reload} to reload the page and restart the client-side program.
+Use service {!Eliom.Service.reload_action} and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call {!Os.Lib.reload} to reload the page without stopping the client-side program, or [Eliom.Client.exit_to ~service:Eliom.Service.reload_action () ()] to load it again from scratch and restart the client-side program.
 
 {{!/eliom/server/services/page-types}Full documentation about services}, {{!page-interaction}a tutorial about traditional service based Web programming}, API documentation of modules {!Eliom.Service} and {!Eliom.Registration}.
 
@@ -594,7 +595,7 @@ want to manipulate the form's content from client side functions
 
 In contrast,
 module {{!Eliom.Content_sigs.LINKS_AND_FORMS.Form}Eliom.Content.Html.F.Form} defines a typed interface
-for form elements. Use this for links (see above), or if you program traditional
+for form elements. Use this if you program traditional
 server-side Web interaction (with or without client-side program). This will statically check that your forms
 match the services. For example, with the following service, which takes
 two POST parameters:
@@ -655,7 +656,7 @@ The following Eliom reference will count the number of visits of a user on a pag
 
 {%wodoc:@ class=server%}
 {@ocaml[
-let%server count_ref =
+let count_ref =
   Eliom.Reference.eref
     ~scope:Eliom.Common.default_session_scope
     0 (* default value for everyone *)
@@ -673,7 +674,7 @@ With function {!Eliom.Reference.eref_from_fun},
 you can create Eliom references without initial value. The initial value is computed for the session
 the first time you use it.
 
-An Eliom reference can be persistant (value saved on hard drive) or volatile (in memory).
+An Eliom reference can be persistent (value saved on hard drive) or volatile (in memory).
 
 {2 Scopes}
 Sessions are relative to a browser, and implemented using browser cookies.
@@ -781,6 +782,11 @@ page for this ticket.
 To implement temporary services, we usually use pathless or attached
 services (see above). To avoid a memory leak, you can make them temporary using
 optional parameters of the service creation function ([?max_use] or [?timeout]).
+
+When such a service gives access to the data of one user, register it in
+the scope of the session, with [~scope:Eliom.Common.default_session_scope]:
+with the default scope (the whole site), anyone who knows its URL can use
+it.
 
 {%wodoc:end%}
 

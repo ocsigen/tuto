@@ -1584,14 +1584,21 @@ let%shared accept_payment amount =
 ]}
 
 By default, only warnings and errors are logged. Lower the level of a
-source in the configuration file:
+source with a [<loglevel>] element inside [<server>] in the configuration file
+(since Ocsigen Server 8.1):
 
 {@xml[
 <loglevel source="myapp:payment" level="info"/>
 ]}
 
-or for all sources with option [-v] of [ocsigenserver] (see the
-{{!/ocsigenserver/page-config}configuration file documentation}).
+or while the server runs, with the [logs:] command of its command pipe (see
+the {{!/ocsigenserver/page-config}configuration file documentation}):
+
+{@shell[
+echo "logs:myapp:payment info" > local/var/run/myapp-cmd
+]}
+
+In your code, [Logs.Src.set_level src (Some Logs.Info)] does the same.
 
 {2:production How do I put my application in production?}
 

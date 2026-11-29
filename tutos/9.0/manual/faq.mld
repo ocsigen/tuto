@@ -1584,14 +1584,11 @@ let%shared accept_payment amount =
 ]}
 
 By default, only warnings and errors are logged. Lower the level of a
-source in the configuration file:
+source in your code:
 
-{@xml[
-<loglevel source="myapp:payment" level="info"/>
+{@ocaml[
+let%shared () = Logs.Src.set_level src (Some Logs.Info)
 ]}
-
-or for all sources with option [-v] of [ocsigenserver] (see the
-{{!/ocsigenserver/page-config}configuration file documentation}).
 
 {2:production How do I put my application in production?}
 

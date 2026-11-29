@@ -85,7 +85,7 @@ Eliom_content.Html.D.Form.post_form
 
 There is also a raw interface to write basic forms without Eliom, using standard tyxml constructors.
 
-Use module [Eliom\_content.Html.D.Raw](https://ocsigen.org/eliom/latest/eliom.server/Eliom/Content/Html/D/Raw/index.html).
+Use module [Eliom\_content.Html.D.Raw](https://ocsigen.org/eliom/12.1/eliom.server/Eliom_content/Html/D/Raw/index.html).
 
 ### Links
 

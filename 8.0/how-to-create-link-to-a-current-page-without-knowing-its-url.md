@@ -6,4 +6,4 @@ Void coservices are here for that:
 a ~service:Eliom_service.reload_action
   [txt "Click to reload"] ();
 ```
-More information in [Eliom's manual](https://ocsigen.org/eliom/latest/server-services.html#void), and API documentation of `Eliom_service.reload_action`.
+More information in [Eliom's manual](https://ocsigen.org/eliom/12.1/server-services.html#void), and API documentation of `Eliom_service.reload_action`.

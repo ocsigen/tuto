@@ -234,7 +234,7 @@ let pathless_service =
     ~meth:(Eliom_service.Get (Eliom_parameter.(int "i")))
     ()
 ```
-More information [in the manual](https://ocsigen.org/eliom/latest/server-services.html#pathless).
+More information [in the manual](https://ocsigen.org/eliom/12.1/server-services.html#pathless).
 
 ### External services
 

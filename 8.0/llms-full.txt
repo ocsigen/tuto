@@ -298,7 +298,7 @@ let pathless_service =
     ~meth:(Eliom_service.Get (Eliom_parameter.(int "i")))
     ()
 ```
-More information [in the manual](https://ocsigen.org/eliom/latest/server-services.html#pathless).
+More information [in the manual](https://ocsigen.org/eliom/12.1/server-services.html#pathless).
 
 ### External services
 
@@ -1376,7 +1376,7 @@ let pathless_service =
     ~meth:(Eliom_service.Get (Eliom_parameter.(int "i")))
     ()
 ```
-More information [in the manual](https://ocsigen.org/eliom/latest/server-services.html#pathless).
+More information [in the manual](https://ocsigen.org/eliom/12.1/server-services.html#pathless).
 
 ### Attached services
 
@@ -2729,7 +2729,7 @@ let%server _ = Eliom_content.Html.D.(
 
 ### Calling server functions
 
-An important feature missing from this tutorial is the ability to call server functions from the client-side program ("server functions"). You can find a quick description of this in [this mini HOWTO](./how-to-call-a-server-side-function-from-client-side.md) or in [Eliom's manual](https://ocsigen.org/eliom/latest/clientserver-communication.html#rpc).
+An important feature missing from this tutorial is the ability to call server functions from the client-side program ("server functions"). You can find a quick description of this in [this mini HOWTO](./how-to-call-a-server-side-function-from-client-side.md) or in [Eliom's manual](https://ocsigen.org/eliom/12.1/clientserver-communication.html#rpc).
 
 ### Services
 
@@ -6684,7 +6684,7 @@ The function **img** has 3 parameters:
 - unit
 For an internal image, the file path is generated using the **make\_uri** function. This function creates the relative URL string using the static directory configured in the configuration file and the given list.
 
-For an external image, you must convert the string url into uri using the **uri\_of\_string** function. You can also create an [external service](https://ocsigen.org/eliom/latest/server-services.html#unregistrable_services).
+For an external image, you must convert the string url into uri using the **uri\_of\_string** function. You can also create an [external service](https://ocsigen.org/eliom/12.1/server-services.html#unregistrable_services).
 
 ### Download full code
 
@@ -6865,7 +6865,7 @@ Raw.select [option (txt "hello");
 
 Eliom redefines most forms elements (inputs, textareas, checkboxes, etc.) to make possible to check the type of the form w.r.t. the type of the service.
 
-If you don't want that (for example if you want to use it only from a client side program), you can use "raw form elements" (that is, basic tyxml elements), using module [`Eliom_content.Html.D.Raw`](https://ocsigen.org/eliom/latest/eliom.server/Eliom/Content/Html/D/Raw/index.html) (or [`Eliom_content.Html.F.Raw`](https://ocsigen.org/eliom/latest/eliom.server/Eliom/Content/Html/F/Raw/index.html)).
+If you don't want that (for example if you want to use it only from a client side program), you can use "raw form elements" (that is, basic tyxml elements), using module [`Eliom_content.Html.D.Raw`](https://ocsigen.org/eliom/12.1/eliom.server/Eliom_content/Html/D/Raw/index.html) (or [`Eliom_content.Html.F.Raw`](https://ocsigen.org/eliom/12.1/eliom.server/Eliom_content/Html/F/Raw/index.html)).
 
 Example:
 
@@ -7016,7 +7016,7 @@ Eliom_content.Html.D.Form.post_form
 
 There is also a raw interface to write basic forms without Eliom, using standard tyxml constructors.
 
-Use module [Eliom\_content.Html.D.Raw](https://ocsigen.org/eliom/latest/eliom.server/Eliom/Content/Html/D/Raw/index.html).
+Use module [Eliom\_content.Html.D.Raw](https://ocsigen.org/eliom/12.1/eliom.server/Eliom_content/Html/D/Raw/index.html).
 
 ### Links
 
@@ -7058,7 +7058,7 @@ Void coservices are here for that:
 a ~service:Eliom_service.reload_action
   [txt "Click to reload"] ();
 ```
-More information in [Eliom's manual](https://ocsigen.org/eliom/latest/server-services.html#void), and API documentation of `Eliom_service.reload_action`.
+More information in [Eliom's manual](https://ocsigen.org/eliom/12.1/server-services.html#void), and API documentation of `Eliom_service.reload_action`.
 
 
 ---

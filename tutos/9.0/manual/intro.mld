@@ -17,7 +17,7 @@ which makes it almost impossible to generate invalid pages.
 written using the same language, and as a {e single code}. Annotations in
 the code are used to indicate on which side the code is to be run.
 The client side parts are automatically extracted and compiled into JavaScript
-to be executed in the browser.
+(or WebAssembly) to be executed in the browser.
 This gives a lot of flexibility to the programmer, allowing for example to
 generate some parts of pages either on client or server code according
 to your needs. It also makes communication between server and client
@@ -37,7 +37,8 @@ released as open source software on {{:https://github.com/ocsigen}Github}.
 The main projects are:
 - {{!/lwt/page-index}Lwt}, a general purpose concurrent programming library for OCaml,
 - {{!/tyxml/page-index}TyXML} for generating typed XML,
-- the {{!/js_of_ocaml/page-index}Js_of_ocaml} compiler (from Ocaml bytecode to JavaScript),
+- the {{!/js_of_ocaml/page-index}Js_of_ocaml} compiler (from OCaml bytecode to JavaScript), and its sibling
+Wasm_of_ocaml (from OCaml bytecode to WebAssembly),
 - {{!/eliom/page-index}Eliom}, the multi-tier framework for client-server
 Web and mobile apps,
 - {{!/ocsigenserver/page-index}Ocsigen Server}, a full-featured Web server,

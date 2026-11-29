@@ -524,8 +524,11 @@ Its key features are the following:
 - It comes with a library to interface with the browser API.
 
 {b WebAssembly:} OCaml programs can also be compiled to WebAssembly using
-{e wasm_of_ocaml}. Eliom provides automatic browser detection: if WebAssembly
-is supported, the WASM version is loaded, otherwise it falls back to JavaScript.
+{e wasm_of_ocaml}. Eliom can detect the browser: if WebAssembly is supported,
+the WASM version is loaded, otherwise it falls back to JavaScript. This
+detection is disabled by default. When the client is also compiled to
+WebAssembly, enable it with [Eliom.Config.set_enable_wasm true] or with
+[<wasm enabled="true"/>] in the configuration file (the templates do).
 
 Interaction with Javascript can be done:
 - either with untyped function calls (module [Js.Unsafe]),

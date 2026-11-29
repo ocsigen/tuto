@@ -74,9 +74,12 @@ db-create db-update] (once) then [make test.byte]. Details are in the
 [README.md] of the project and in the
 {{!/eliom/workflow/page-distillery}distillery manual}.
 
-The client-side code is compiled to JavaScript, and to WebAssembly if you call
-[Eliom.Config.set_enable_wasm true] (the templates do): the server then sends
-the WebAssembly version to the browsers that support it.
+The client-side code is compiled to JavaScript, and also to WebAssembly in the
+templates (see [USE_WASM] in the [Makefile.options] of the [os] template).
+[Eliom.Config.set_enable_wasm true], or [<wasm enabled="true"/>] in the
+configuration file, makes the server send the WebAssembly version to the
+browsers that support it (the templates enable it). It does not compile
+anything: the WebAssembly version must be built.
 
 {2:server How do I configure and launch Ocsigen Server?}
 

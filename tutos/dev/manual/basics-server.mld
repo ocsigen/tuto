@@ -799,36 +799,46 @@ it.
 {{:https://github.com/ocsigen/ocsigen-i18n}Ocsigen i18n}
 is an internationalisation library for your OCaml programs.
 
-Create a .tsv file with, on each line, a key and the text in several languages:
+Create a .tsv file with, on each line, a key and the text in several languages,
+separated by tab characters:
 
 {v
-welcome_message Welcome everybody!        Bienvenue à tous !      Benvenuti a tutti !
+welcome_message	Welcome everybody!	Bienvenue à tous !	Benvenuti a tutti !
 v}
 
-and Ocsigen i18n will automatically generate functions like this one:
-{%wodoc:@ class=shared%}
+and the [ocsigen-i18n] command
+([ocsigen-i18n --languages en,fr,it < mysite_i18n.tsv > mysite_i18n.ml])
+will automatically generate functions like this one:
+{%wodoc:@ class=server%}
 {@ocaml[
-let%shared welcome_message ?(lang = get_language ()) () () =
-  match lang with
-  | En -> [txt "Welcome everybody!"]
-  | Fr -> [txt "Bienvenue à tous !"]
-  | It -> [txt "Benvenuti a tutti !"]
+module Tr = struct
+  let welcome_message ?(lang = get_language ()) () () =
+    match lang with
+    | En -> "Welcome everybody!"
+    | Fr -> "Bienvenue à tous !"
+    | It -> "Benvenuti a tutti !"
+end
 ]}
 
 Ocsigen i18n also defines a syntax extension to use these functions:
-{%wodoc:@ class=shared%}
+{%wodoc:@ class=server%}
 {@ocaml[
-  Eliom.Content.Html.F.h1 [%i18n welcome_message]
+  Eliom.Content.Html.F.(h1 [txt [%i18n welcome_message]])
 ]}
 
+The generated [get_language] reads a global reference, shared by all the
+users of the site: give the language of the current user as argument
+[~lang] ([[%i18n welcome_message ~lang]]).
+
 Ocsigen i18n offers many other features:
-- Text can be inserted as a TyXML node (as in the example above) or as a string (ex: [[%i18n S.welcome_message]]),
+- With option [--eliom], it generates HTML nodes for client-server Eliom apps
+  (see the {{!page-basics}client-server programming guide}),
 - Text can be parametrizable, or contain holes (ex: [[%i18n welcome ~capitalize:true ~name:"William"]])
 - .tsv file can be split into several modules
 
-Have a look at the
-{{:https://github.com/ocsigen/ocsigen-i18n}README file}
-to see the full documentation,
+Have a look at
+{{:https://ocsigen.org/ocsigen-i18n/latest/}its documentation}
+to see all its features,
 and see examples in
 {{:https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom}Ocsigen Start's template}.
 

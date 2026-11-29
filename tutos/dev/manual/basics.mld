@@ -1144,20 +1144,27 @@ server to client communication.
 {{:https://github.com/ocsigen/ocsigen-i18n}Ocsigen i18n}
 is an internationalisation library for your OCaml programs.
 
-Create a .tsv file with, on each line, a key and the text in several languages:
+Create a .tsv file with, on each line, a key and the text in several languages,
+separated by tab characters:
 
 {v
-welcome_message Welcome everybody!        Bienvenue à tous !      Benvenuti a tutti !
+welcome_message	Welcome everybody!	Bienvenue à tous !	Benvenuti a tutti !
 v}
 
-and Ocsigen i18n will automatically generate functions like this one:
+and the [ocsigen-i18n] command
+([ocsigen-i18n --eliom --languages en,fr,it < myapp_i18n.tsv > myapp_i18n.eliom])
+will automatically generate functions like this one:
 {%wodoc:@ class=shared%}
 {@ocaml[
-let%shared welcome_message ?(lang = get_language ()) () () =
-  match lang with
-  | En -> [txt "Welcome everybody!"]
-  | Fr -> [txt "Bienvenue à tous !"]
-  | It -> [txt "Benvenuti a tutti !"]
+[%%shared
+module Tr = struct
+  let welcome_message ?(lang = get_language ()) () () =
+    match lang with
+    | En -> [txt "Welcome everybody!"]
+    | Fr -> [txt "Bienvenue à tous !"]
+    | It -> [txt "Benvenuti a tutti !"]
+  ...
+end]
 ]}
 
 Ocsigen i18n also defines a syntax extension to use these functions:
@@ -1171,9 +1178,9 @@ Ocsigen i18n offers many other features:
 - Text can be parametrizable, or contain holes (ex: [[%i18n welcome ~capitalize:true ~name:"William"]])
 - .tsv file can be split into several modules
 
-Have a look at the
-{{:https://github.com/ocsigen/ocsigen-i18n}README file}
-to see the full documentation,
+Have a look at
+{{:https://ocsigen.org/ocsigen-i18n/latest/}its documentation}
+to see all its features,
 and see examples in
 {{:https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom}Ocsigen Start's template}.
 

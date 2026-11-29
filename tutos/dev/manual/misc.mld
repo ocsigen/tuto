@@ -429,7 +429,15 @@ let () = Eliom.Registration.Action.register
   ~service:create_account_service
   (fun () (name, pwd) ->
     let* user_table = user_table in
-    Ocsipersist.Polymorphic.add user_table name pwd)
+    (* Refuse a name that is already taken. Two simultaneous requests
+       for the same new name could still both succeed. *)
+    Lwt.catch
+      (fun () ->
+        let* _ = Ocsipersist.Polymorphic.find user_table name in
+        Lwt.return_unit)
+      (function
+        | Not_found -> Ocsipersist.Polymorphic.add user_table name pwd
+        | exn -> Lwt.reraise exn))
 
 let () = Eliom.Registration.Action.register
   ~service:connection_service

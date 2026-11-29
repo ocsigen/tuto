@@ -48,7 +48,7 @@ many code examples, to be used as a basis for your apps, or to learn.
 
 The {{:https://ocsigen.org/install}installation is described here}.
 
-Ocsigen originates from a research project by the CNRS, Université de Paris
+Ocsigen originates from a research project by the CNRS, Université Paris Cité
 and Inria. It innovates in many aspects, and you will have to learn several
 new programming techniques to become autonomous.
 Depending on your level and goals, we suggest to continue by reading
@@ -60,19 +60,19 @@ It provides a wide overview of each main concept, with links to more detailed
 documentation.}
 {li If you want to start with a server-side only Web site, read {{!page-"basics-server"}Server-side website programming guide} instead.}
 {li Then, a good starting point is this
-{{!page-start}Ocsigen Start tutorial},
+Ocsigen Start tutorial, {{!page-start}Your first app in 5 minutes},
 if you plan to build a client-server Web (and/or mobile) app.
 It will help you to build your first app very quickly,
 with many code samples to study.}
 {li If you are fluent in OCaml and want a quick introduction to
 client-server Web programming with Eliom,
 read tutorial
-{{!page-tutowidgets}Eliom apps basics: writing client server widgets}.
+{{!page-tutowidgets}Mini-tutorial: client-server widgets}.
 It illustrates the client-server syntax with an example,
 and is a good starting point for understanding Eliom's client-server features.}
 {li If you want a full step-by-step tutorial on how to write a client-server Web
 application, read tutorial
-{{!page-application}Client-server application}.
+{{!page-application}Writing a client/server Eliom application}.
 It describes step by step how to write a client/server
 {{:https://ocsigen.org/graffiti/}collaborative drawing application}. You will learn,
 from the very beginning, how to:
@@ -88,7 +88,7 @@ from the very beginning, how to:
 read tutorial {{!page-mobile}Mobile applications with Ocsigen}.
 It describes how to build a mobile app (e.g., for Android)
 with the same codebase as for your Web application.}
-{li If you want to write a more traditional Web site, with pages, forms, and sessions, read tutorial {{!page-interaction}Service based Web programming}.
+{li If you want to write a more traditional Web site, with pages, forms, and sessions, read tutorial {{!page-interaction}Implementing Web Interaction Using Eliom}.
 It is devoted to server side programming.
 It shows how to
 create a new Web site with several pages and user connections.

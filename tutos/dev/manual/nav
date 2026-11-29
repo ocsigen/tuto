@@ -11,7 +11,6 @@
  (section "Main tutorials"
   (link "Install Ocsigen" /install)
   (link "Your first app in 5 minutes" start.html start)
-  (link "Interactive tutorial: Writing a chat app" /talks/tutochat.html)
   (link "Client/server application: Graffiti" application.html application)
   (link "Eliom apps basics: writing client-server widgets" tutowidgets.html tutowidgets)
   (link "Session data: Eliom references" how-to-register-session-data.html how-to-register-session-data)
@@ -27,6 +26,7 @@
   (link "Mobile applications with Ocsigen" mobile.html mobile)
   (link "Custom configuration" custom-conf.html custom-conf)
   (link "RESTful JSON API" rest.html rest)
-  (link "Persistent tables with Ocsipersist" ocsipersist.html ocsipersist))
+  (link "Persistent tables with Ocsipersist" ocsipersist.html ocsipersist)
+  (link "Chat app tutorial (older Eliom)" /talks/tutochat.html))
  (section "How-to"
   (link "How do I…? Questions and answers" faq.html faq)))

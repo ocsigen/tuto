@@ -451,24 +451,33 @@ received client-side through a [React] event
 [handle_notif_message_list], meaning that we will execute this function
 when this event happens.
 
+React keeps the events that depend on another one through weak
+references: if nothing else references the mapped event, it can be
+garbage collected, and the notifications stop. We attach it to the list
+with [Eliom.Lib.Dom_reference.retain], so that it lives as long as the
+list:
+
 {%wodoc:@ class=server%}
 {@ocaml[
 let%server display_messages () =
   Forum_notif.listen ();
   let* messages = Db.get_messages () in
   let rmessages = Eliom.Shared.ReactiveData.RList.create messages in
-  ignore [%client
-    (ignore
-       (React.E.map (handle_notif_message_list ~%rmessages)
-          ~%(Forum_notif.client_ev () : (unit * int) Eliom.Eliom_react.Down.t))
-     : unit)
-  ];
   let* content =
     Eliom.Shared.ReactiveData.RList.Lwt.map_p
       [%shared display_message ]
       (fst rmessages)
   in
-  Lwt.return (Eliom.Content.Html.R.ul content)
+  let ul = Eliom.Content.Html.R.ul content in
+  ignore [%client
+    (Eliom.Lib.Dom_reference.retain
+       (Eliom.Content.Html.To_dom.of_ul ~%ul)
+       ~keep:
+         (React.E.map (handle_notif_message_list ~%rmessages)
+            ~%(Forum_notif.client_ev () : (unit * int) Eliom.Eliom_react.Down.t))
+     : unit)
+  ];
+  Lwt.return ul
 ]}
 
 When we add a message, we notify all the clients listening on this
@@ -970,18 +979,21 @@ let%server display_messages forumid =
   let* rmessages =
     Eliom.Cscache.find forumcache get_data_forum forumid
   in
-  ignore [%client
-    (ignore
-       (React.E.map handle_notif_message_list
-          ~%(Forum_notif.client_ev () : (int * int) Eliom.Eliom_react.Down.t))
-     : unit)
-  ];
   let* content =
     Eliom.Shared.ReactiveData.RList.Lwt.map_p
       [%shared display_message]
       (fst rmessages)
   in
-  Lwt.return (Eliom.Content.Html.R.ul content)
+  let ul = Eliom.Content.Html.R.ul content in
+  ignore [%client
+    (Eliom.Lib.Dom_reference.retain
+       (Eliom.Content.Html.To_dom.of_ul ~%ul)
+       ~keep:
+         (React.E.map handle_notif_message_list
+            ~%(Forum_notif.client_ev () : (int * int) Eliom.Eliom_react.Down.t))
+     : unit)
+  ];
+  Lwt.return ul
 
 let%server display userid_o forumid =
   let* messages = display_messages forumid in

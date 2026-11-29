@@ -821,7 +821,7 @@ To write draw commands into the bus, we just replace the function
 {@ocaml[
 let line ev =
   let v = compute_line ev in
-  let _ = Eliom.Bus.write ~%bus v in
+  Lwt.async (fun () -> Eliom.Bus.write ~%bus v);
   draw ctx v;
   Lwt.return ()
 in
@@ -900,6 +900,8 @@ $ dune runtest --auto-promote
 ]}
 This command shows the changes in the generated rules as a failure,
 and writes them to [app/dune]: running it again succeeds.
+Also add [ocsigen-toolkit] to the [depends] field of the package in
+[dune-project].
 
 To create the widget, we replace [page] by :
 
@@ -1095,7 +1097,8 @@ option of [ocsigen-dune-rules] in [app/dune]:
    --server-libraries
    ocsipersist-sqlite,cairo2
 v}
-and regenerate the rules with [dune runtest --auto-promote].
+and regenerate the rules with [dune runtest --auto-promote]. Also add
+[cairo2] to the [depends] field of the package in [dune-project].
 
 The [draw_server] function below is the equivalent of the
 [draw] function on the server side and the [image_string]
@@ -1169,7 +1172,7 @@ client side program
 - [Eliom.Registration.Action] to create service with no output
 (the handler function just performs a side effect on the server)
 and reload the current page (or not). We will see an example of actions
-in the next chapter.
+in the {{!page-interaction}Implementing Web Interaction Using Eliom} tutorial.
 
 {%wodoc:end%}
 
@@ -1198,8 +1201,7 @@ we need to open it in a shared section. Replace the line
 open%shared Eliom.Content.Html.D
 ]}
 
-Finally, we can add a new canvas where we would draw a visualisation of the
-current size  of the brush. The complete code of this application
+The complete code of this application
 can be found {{:https://github.com/ocsigen/graffiti/tree/master/simple}here}.
 
 If you run the application with the [ocsigenserver] command and
@@ -1223,8 +1225,11 @@ The first version of the program is now complete.
   document.  Then the color palette changes to the color of the pixel
   clicked.  (Use the function [Dom_html.pixel_get]).
 
+- Add a small canvas showing the current size of the brush.
+
 {%wodoc:end%}
 
-If you want to continue learning client-server programming with Eliom
-and build your first application, we suggest to read
-{{!page-start}the tutorial about Ocsigen Start}.
+The {{!page-misc}second part of this tutorial} turns Graffiti into a
+multi-user application, with traditional Web interaction (connection,
+sessions). To build your own application, start from
+{{!page-start}Ocsigen Start} if you have not done it yet.

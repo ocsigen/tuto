@@ -609,7 +609,9 @@ val fsth3 :
 
 {2 DOM nodes and TyXML/Eliom.Content nodes}
 
-Functions {{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml-tyxml/Js_of_ocaml_tyxml/Tyxml_cast_sigs/module-type-OF/index.html}[Eliom.Content.Html.To_dom.of_element], [Eliom.Content.Html.To_dom.of_div], etc.}
+Functions [Eliom.Content.Html.To_dom.of_element],
+[Eliom.Content.Html.To_dom.of_div], etc. (module
+{{:https://ocsigen.org/eliom/dev/eliom.client/Eliom/Content/Html/To_dom/index.html}[Eliom.Content.Html.To_dom]})
 help to convert TyXML/Eliom.Content nodes into the DOM/js_of_ocaml counterparts.
 
 Module {!Eliom.Content.Html.Manip}
@@ -774,7 +776,7 @@ type%shared t = A | B
 [@@deriving json]
 ]}
 
-{{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx-deriving.html}More documentation about the JSON deriver}.
+{{!/js_of_ocaml/page-"ppx-deriving"}More documentation about the JSON deriver}.
 
 {%wodoc:div class="focused"%}
 {2 How it works}
@@ -1231,7 +1233,8 @@ a value of type [string React.S.t] as parameter (string signal).
 Instead of taking a list signal as parameter, functions like
 [div] or [p] of module [Eliom.Content.Html.R]
 take a parameter of type
-{{:https://github.com/ocsigen/reactiveData}Eliom.Content.Html.F.elt ReactiveData.RList.t}.
+[Eliom.Content.Html.F.elt ReactiveData.RList.t] (see module
+{{:https://ocsigen.org/reactiveData/dev/ReactiveData/RList/index.html}[ReactiveData.RList]}).
 This enables incremental update of the content
 (usually, appending an element at the end of the list,
 without having to redraw the whole list).

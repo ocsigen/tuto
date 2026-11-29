@@ -355,7 +355,7 @@ Reactive Programming (FRP). In reactive programming, you define
 relations between different pieces of data once, and each update
 automatically produces the recomputation of all the dependent data. In
 Ocsigen we use the module {{:https://erratique.ch/software/react}React}
-combined with {{:https://github.com/ocsigen/reactiveData/}ReactiveData},
+combined with {{:https://ocsigen.org/reactiveData/latest/ReactiveData/index.html}ReactiveData},
 which extends [React] to deal with incremental updates in
 lists. Have a look at the documentation of the above modules if you
 are not familiar with FRP.

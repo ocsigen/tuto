@@ -1349,9 +1349,10 @@ let%client () =
 ]}
 
 JavaScript can then call [myLib.greet("Alice")]. To pass an OCaml function as
-a callback, use {!Js_of_ocaml.Js.wrap_callback}. See the
-{{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/bindings.html}manual page on
-bindings}.
+a callback, use {!Js_of_ocaml.Js.wrap_callback}. See the Js_of_ocaml manual
+pages on {{!/js_of_ocaml/page-"javascript-interop"}JavaScript
+interoperability} and on {{!/js_of_ocaml/page-"rev-bindings"}exporting
+OCaml code to JavaScript}.
 
 {2:load_script How do I load a JavaScript library?}
 
@@ -1568,9 +1569,9 @@ let%client hide_status_bar () =
   Js.Optdef.iter status_bar (fun status_bar -> status_bar##hide)
 ]}
 
-The type annotation lists the methods you call (see the
-{{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/bindings.html}manual
-page on bindings}). This plugin is [cordova-plugin-statusbar], which the
+The type annotation lists the methods you call (see the Js_of_ocaml
+{{!/js_of_ocaml/page-"javascript-interop"}manual page on JavaScript
+interoperability}). This plugin is [cordova-plugin-statusbar], which the
 template includes.
 
 {2:logs How do I write logs?}

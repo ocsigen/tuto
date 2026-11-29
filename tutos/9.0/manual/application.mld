@@ -167,7 +167,7 @@ library.  The module defines a construction function for each HTML
 tag.
 
 {e Note that it is also possible to use the usual HTML syntax directly
- in OCaml, cf. {{:https://ocsigen.org/tyxml/latest/tyxml/ppx.html}the
+ in OCaml, cf. {{!/tyxml/page-ppx}the
  TyXML syntax extension}.}
 
 The TyXML library (and thus
@@ -365,7 +365,7 @@ some element produced by the service.
 
 The client-side parts of the program are compiled to JavaScript by
 [js_of_ocaml]. (Technically, [js_of_ocaml] compiles OCaml
-bytecode to JavaScript.)  It is easy {{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/javascript-interop.html}to bind JavaScript libraries} so that OCaml
+bytecode to JavaScript.)  It is easy {{!/js_of_ocaml/page-"javascript-interop"}to bind JavaScript libraries} so that OCaml
 programs can call JavaScript functions. In the example, we are using
 the {!Js_of_ocaml.Dom_html} module, which
 is a binding that allows the manipulation of an HTML page.
@@ -378,7 +378,7 @@ Js_of_ocaml is using a syntax extension to call JavaScript methods:
 - [new%js constr a b c] to call a JavaScript constructor.
 
 More information can be found in the Js_of_ocaml manual, on
-{{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx.html}the syntax
+{{!/js_of_ocaml/page-ppx}the syntax
 extension page}.
 
 {%wodoc:end%}
@@ -789,7 +789,7 @@ We annotate the type declaration with [[@@deriving json]] to allow
 type-safe deserialization of this type. Eliom forces you to use this
 in order to avoid server crashes if a client sends corrupted data.
 This annotation is provided by the
-{{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx-deriving.html}JSON
+{{!/js_of_ocaml/page-"ppx-deriving"}JSON
 deriver of Js_of_ocaml}, which the project created by Eliom distillery
 already uses. You need to do that for each type of data sent by the
 client to the server.  This annotation can only be added on types

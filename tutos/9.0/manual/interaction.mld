@@ -19,7 +19,8 @@ form, in order to learn how to create {e dynamically} new services,
 and why it is very useful.
 
 The {{:https://github.com/ocsigen/tuto/tree/master/tutos/9.0/manual/files/tutorial/chapter2}full code}
-of the program can be downloaded.
+of the program can be downloaded (up to the section {{!wrap}Wrapping the
+server handler}, which it does not include).
 
 {1 Services}
 
@@ -361,7 +362,7 @@ and POST parameters. In that case, GET parameters will be in the URL
 and POST parameters will probably come from a form. In HTML, it is not
 possible to mix GET and POST parameters in the same form.
 
-See also {{!page-basics}the cheat-sheet} for an
+See also {{!page-basics}the cheat-sheet} for a
 comprehensive overview on the different types of services.
 
 {%wodoc:end%}
@@ -576,7 +577,7 @@ let connection_box () = Eliom.Content.Html.D.(
 
 
 Session data is stored in what we call {e Eliom references}.
-It is a type of reference whose value depend on the session the user
+It is a type of reference whose value depends on the session the user
 belongs to.
 
 Eliom is making the notion of session much more powerful by adding
@@ -586,13 +587,14 @@ Eliom references with scope
 - "client-side process"
 ([~scope:Eliom.Common.default_process_scope]),
 - or "group of sessions" (see
-later) ([~scope:Eliom.Common.default_group_scope]),
+{{!page-"how-to-register-session-data"}Session data})
+([~scope:Eliom.Common.default_group_scope]),
 - or "current
 request" ([~scope:Eliom.Common.request_scope])
 (for example to cache the data during the request,
 or for {e actions} to give information to subsequent service -- see below).
 
-Example: Say you want to implement a game, and make possible to have several instances of the game running in several tabs of the browser. Store the score on server side, as a "client side process" Eliom reference.
+Example: Say you want to implement a game, and make possible to have several instances of the game running in several tabs of the browser. Store the score on server side, as a "client side process" Eliom reference. This scope needs a client-side program (see {{!page-tutowidgets}writing client-server widgets}): the pages of this tutorial, registered with [Eliom.Registration.Html], have none.
 
 Example: Grouping all the sessions for one user in a group of session makes possible to share a shopping basket between several devices (your mobile phone and your laptop for example).
 
@@ -894,7 +896,7 @@ let account_form () = Eliom.Content.Html.D.(
           label [txt "password: "];
           Form.input ~input_type:`Password ~name:name2 Form.string;
           br ();
-          Form.input ~input_type:`Submit ~value:"Connect" Form.string
+          Form.input ~input_type:`Submit ~value:"Create account" Form.string
          ]]) ()
 )
 
@@ -911,10 +913,15 @@ let _ = Eliom.Content.Html.D.(
   Eliom.Registration.Action.register
     ~service:create_account_service
     (fun () (name, pwd) ->
-      users := (name, pwd)::!users;
+      if not (List.mem_assoc name !users)
+      then users := (name, pwd)::!users;
       Lwt.return ())
 )
 ]}
+
+We do not create an account whose name is already taken: otherwise,
+anyone could replace the password of an existing user, and take over
+their account.
 
 Then add the link to this service in the connection box:
 
@@ -944,10 +951,10 @@ Now we want to return to the main page after account creation.  We are
 using an {e attached coservice}, that is, a service that is identified
 by both the path in the URL and a special coservice number (or name).
 A form to such a service will change the path and send parameters
-together with the coservice identifier (added automatically in an
+together with the coservice identifier (added automatically in a
 hidden field).
 
-In this particular case, We could have used a regular service, as we
+In this particular case, we could have used a regular service, as we
 do not really need the coservice identifier, but in many cases, you
 may want to distinguish between several services registered at the
 same path (and with same parameters).  That's what attached coservices
@@ -1008,7 +1015,8 @@ creation service:
       let _ = Eliom.Registration.Action.register
 	~service:create_account_service
         (fun () () ->
-          users := (name, pwd)::!users;
+          if not (List.mem_assoc name !users)
+          then users := (name, pwd)::!users;
           Lwt.return ())
       in
       Lwt.return
@@ -1094,7 +1102,7 @@ session, a group of sessions, or even a client side process (if you
 have a client side program running).  It works exactly like the scope
 of Eliom references.  To do that, just add the optional parameter
 [~scope] to the registration function.  By default, the value is
-[Eliom.Common.global_scope] (visible for everyone).  Other possible
+[Eliom.Common.site_scope] (visible for everyone).  Other possible
 values: [Eliom.Common.default_session_scope], [Eliom.Common.default_group_scope],
 or [Eliom.Common.default_process_scope].
 
@@ -1231,7 +1239,7 @@ calls instead.
 
 {%wodoc:end%}
 
-{2 Wrapping the server handler to easily get the user data}
+{2:wrap Wrapping the server handler to easily get the user data}
 
 When you want to assume that you have information available in
 sessions, for instance when a site is mainly available to connected

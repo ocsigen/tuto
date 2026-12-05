@@ -42,10 +42,9 @@ The code also defines a client-side application ([let%client] or section
 that appends a client-side generated widget to the page.
 Section [[%%shared ... ]] is compiled on both the server and the
 client-side programs.
-Inside such a section, you can write [let%server] or
-[let%client] to override [[%%shared ... ]]
-and define a server-only or client-only value (similarly for
-[[%%server ... ]] and [[%%client ... ]]).
+Sections and [let%server], [let%client] or [let%shared] are only
+allowed at toplevel: they cannot be nested in a section (or in a module).
+To define a server-only or client-only value, close the section first.
 
 {%wodoc:@ class=server%}
 {@ocaml[
@@ -114,7 +113,7 @@ or the manual of each of the projects.
   application (registered through module [Ex_app]).
 - The [##] is used to call a JS method from OCaml
   and [##.] to access a JS object field
-  (See {{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx.html}Js_of_ocaml's
+  (See {{!/js_of_ocaml/page-ppx}Js_of_ocaml's
   documentation}).
 - If there are several services in your application, the client-side
   program will be sent only with the first page, and will not stop if

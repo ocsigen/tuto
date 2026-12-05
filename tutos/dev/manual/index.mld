@@ -29,7 +29,6 @@ packages: {{!/eliom/page-index}Eliom},
 
 - {{:https://ocsigen.org/install}Install Ocsigen}
 - {{!page-start}Your first app in 5 minutes}
-- {{:https://ocsigen.org/talks/tutochat.html}Interactive tutorial: Writing a chat app}
 - {{!page-application}Client/server application: Graffiti}
 - {{!page-tutowidgets}Eliom apps basics: writing client-server widgets}
 - {{!page-"how-to-register-session-data"}Session data: Eliom references}
@@ -52,6 +51,7 @@ packages: {{!/eliom/page-index}Eliom},
 - {{!page-"custom-conf"}Custom configuration}
 - {{!page-rest}RESTful JSON API}
 - {{!page-ocsipersist}Persistent tables with Ocsipersist}
+- {{:https://ocsigen.org/talks/tutochat.html}Interactive tutorial: Writing a chat app} (written for an older version of Eliom: the names of modules and templates have changed since)
 
 {1 How-to}
 

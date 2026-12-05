@@ -6,7 +6,7 @@
 ;; left-nav file are passed on the CLI (--mld-dir / --nav tutos/<v>/manual/nav)
 ;; rather than hardcoded here.
 (project tuto)
-(title Doc)
+(title Tutorial)  ; the label by the logo, and the suffix of the page titles
 ; the llms.txt index (for AIs): the site label is short
 (llms
  (title "Ocsigen tutorials")

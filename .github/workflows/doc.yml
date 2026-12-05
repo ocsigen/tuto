@@ -93,9 +93,13 @@ jobs:
               --out "$PWD/_doc-site/$v" --label "$v" \
               --mld-dir "tutos/$v/manual" --nav "tutos/$v/manual/nav" \
               --strict-refs $extra
-            # manual-only: the version landing redirects to the first page (intro)
-            printf '<!DOCTYPE html><meta http-equiv="refresh" content="0; url=intro.html">\n' \
-              > "_doc-site/$v/index.html"
+            # A version with an overview page (index.mld, the landing page on
+            # ocaml.org too) lands on it; an older one redirects to its first
+            # page (intro).
+            if [ ! -f "tutos/$v/manual/index.mld" ]; then
+              printf '<!DOCTYPE html><meta http-equiv="refresh" content="0; url=intro.html">\n' \
+                > "_doc-site/$v/index.html"
+            fi
           done
           touch _doc-site/.nojekyll
 

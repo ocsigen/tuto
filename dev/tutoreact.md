@@ -236,7 +236,7 @@ let%server cache : (int, string) Eliom.Cscache.t =
 
 Updating the interface when some data change is usually not straightforward. This is usually done by putting identifiers on elements to find them, and manually modifying page elements using low-level JS functions.
 
-A very elegant solution to simplify this consists in using Functional Reactive Programming (FRP). In reactive programming, you define relations between different pieces of data once, and each update automatically produces the recomputation of all the dependent data. In Ocsigen we use the module [React](https://erratique.ch/software/react) combined with [ReactiveData](https://github.com/ocsigen/reactiveData/), which extends `React` to deal with incremental updates in lists. Have a look at the documentation of the above modules if you are not familiar with FRP.
+A very elegant solution to simplify this consists in using Functional Reactive Programming (FRP). In reactive programming, you define relations between different pieces of data once, and each update automatically produces the recomputation of all the dependent data. In Ocsigen we use the module [React](https://erratique.ch/software/react) combined with [ReactiveData](https://ocsigen.org/reactiveData/dev/ReactiveData/index.html), which extends `React` to deal with incremental updates in lists. Have a look at the documentation of the above modules if you are not familiar with FRP.
 
 The module `Eliom.Shared` enables defining shared reactive signals server-side. In order to do that, we use *shared values*, values defined both server-side and client-side. The module `Eliom.Content.Html.R`, available on both sides, enables constructing HTML5 elements that get updated automatically based on the signals of `Eliom.Shared`. The modules `Eliom.Shared.React` and `Eliom.Shared.ReactiveData` implement interfaces very similar to `React` and `ReactiveData`, but operate on shared signals.
 
@@ -251,7 +251,7 @@ let%shared display_message id =
 ```
 This function is shared, and uses `let*` and the HTML functions on both sides: replace `open%server` by `open%shared` in the two lines at the beginning of the file.
 
-The function `display_messages` now creates a reactive list of message identifiers, and maps page content from this reactive value using module `Eliom.Shared.ReactiveData`. Note that `rmessage` is a tuple, the first element is the list, the second element is the update function.
+The function `display_messages` now creates a reactive list of message identifiers, and maps page content from this reactive value using module `Eliom.Shared.ReactiveData`. Note that `rmessages` is a pair: the first element is the reactive list, the second element is a handle, used to modify the list.
 
 ```ocaml
 let%server display_messages () =
@@ -291,23 +291,28 @@ let%client handle_notif_message_list rmessages (_, msgid) =
 ```
 We notify the server that we are listening on this piece of data by calling `Forum_notif.listen` (server-side). Notifications are received client-side through a `React` event `Forum_notif.client_ev ()`. We map this event to the function `handle_notif_message_list`, meaning that we will execute this function when this event happens.
 
+React keeps the events that depend on another one through weak references: if nothing else references the mapped event, it can be garbage collected, and the notifications stop. We attach it to the list with `Eliom.Lib.Dom_reference.retain`, so that it lives as long as the list:
+
 ```ocaml
 let%server display_messages () =
   Forum_notif.listen ();
   let* messages = Db.get_messages () in
   let rmessages = Eliom.Shared.ReactiveData.RList.create messages in
-  ignore [%client
-    (ignore
-       (React.E.map (handle_notif_message_list ~%rmessages)
-          ~%(Forum_notif.client_ev () : (unit * int) Eliom.Eliom_react.Down.t))
-     : unit)
-  ];
   let* content =
     Eliom.Shared.ReactiveData.RList.Lwt.map_p
       [%shared display_message ]
       (fst rmessages)
   in
-  Lwt.return (Eliom.Content.Html.R.ul content)
+  let ul = Eliom.Content.Html.R.ul content in
+  ignore [%client
+    (Eliom.Lib.Dom_reference.retain
+       (Eliom.Content.Html.To_dom.of_ul ~%ul)
+       ~keep:
+         (React.E.map (handle_notif_message_list ~%rmessages)
+            ~%(Forum_notif.client_ev () : (unit * int) Eliom.Eliom_react.Down.t))
+     : unit)
+  ];
+  Lwt.return ul
 ```
 When we add a message, we notify all the clients listening on this piece of data:
 
@@ -342,12 +347,10 @@ let%server forum_service =
             (Eliom.Parameter.(suffix (int "i"))))
     ()
 ```
-In the file `tutoreact_services.eliomi`, we define its signature, do not forget to put it in a server section:
+In the file `tutoreact_services.eliomi`, we declare it on the server side:
 
 ```ocaml
-[%%server.start]
-
-val forum_service
+val%server forum_service
   : ( int
     , unit
     , Eliom.Service.get
@@ -368,10 +371,10 @@ let%server forum_service_handler userid_o forumid () =
   let* content = Tutoreact_messages.display userid_o forumid in
   Tutoreact_container.page userid_o content
 ```
-In the file `tutoreact_handlers.eliomi`, we define its signature, in the server section:
+In the file `tutoreact_handlers.eliomi`, we declare it on the server side:
 
 ```ocaml
-val forum_service_handler
+val%server forum_service_handler
   :  Os.Types.User.id option
   -> int
   -> unit
@@ -385,7 +388,7 @@ In the file `tutoreact.eliom`, we register our handler to our new service in the
 ```
 Since we have a new parameter `forumid`, we need to take it into consideration in many places.
 
-In the file `tutoreact_messages.eliom`, the functions `display_messages` and `display` take it as a new parameter. Do not forget to also replace the latter in the call of `display_messages` in function `display`:
+In the file `tutoreact_messages.eliom`, the functions `display_messages` and `display` take it as a new parameter, and `display` passes it to `display_messages`:
 
 ```ocaml
 let%server display_messages forumid =
@@ -561,7 +564,7 @@ let%server display_messages forumid =
 ```
 We annotate the type of `forumid` in the call of the function `listen` to help the typing system.
 
-The function `handle_notif_message` now takes the reactive list `rmessage` from the cache, therefore we no longer need it as a parameter:
+The function `handle_notif_message_list` now takes the reactive list `rmessages` from the cache, therefore we no longer need it as a parameter:
 
 ```ocaml
 let%client handle_notif_message_list (forumid, msgid) =
@@ -570,7 +573,7 @@ let%client handle_notif_message_list (forumid, msgid) =
     Eliom.Shared.ReactiveData.RList.cons msgid (snd rmessages)
   with Not_found | Eliom.Cscache.Not_ready -> ()
 ```
-In the function `display_messages`, do not forget to remove the injection of `rmessage` in the call of `handle_notif_message_list` in the client section:
+In the function `display_messages`, do not forget to remove the injection of `rmessages` in the call of `handle_notif_message_list` in the client section:
 
 ```ocaml
 ...
@@ -713,18 +716,21 @@ let%server display_messages forumid =
   let* rmessages =
     Eliom.Cscache.find forumcache get_data_forum forumid
   in
-  ignore [%client
-    (ignore
-       (React.E.map handle_notif_message_list
-          ~%(Forum_notif.client_ev () : (int * int) Eliom.Eliom_react.Down.t))
-     : unit)
-  ];
   let* content =
     Eliom.Shared.ReactiveData.RList.Lwt.map_p
       [%shared display_message]
       (fst rmessages)
   in
-  Lwt.return (Eliom.Content.Html.R.ul content)
+  let ul = Eliom.Content.Html.R.ul content in
+  ignore [%client
+    (Eliom.Lib.Dom_reference.retain
+       (Eliom.Content.Html.To_dom.of_ul ~%ul)
+       ~keep:
+         (React.E.map handle_notif_message_list
+            ~%(Forum_notif.client_ev () : (int * int) Eliom.Eliom_react.Down.t))
+     : unit)
+  ];
+  Lwt.return ul
 
 let%server display userid_o forumid =
   let* messages = display_messages forumid in

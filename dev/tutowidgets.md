@@ -16,7 +16,7 @@ We choose a very simple widget, that could be the base for example for implement
 
 The following code defines a client-server Web application with only one service, registered at URL `/` (the root of the website).
 
-The code also defines a client-side application (`let%client` or section `[%%client ... ]`) that appends a client-side generated widget to the page. Section `[%%shared ... ]` is compiled on both the server and the client-side programs. Inside such a section, you can write `let%server` or `let%client` to override `[%%shared ... ]` and define a server-only or client-only value (similarly for `[%%server ... ]` and `[%%client ... ]`).
+The code also defines a client-side application (`let%client` or section `[%%client ... ]`) that appends a client-side generated widget to the page. Section `[%%shared ... ]` is compiled on both the server and the client-side programs. Sections and `let%server`, `let%client` or `let%shared` are only allowed at toplevel: they cannot be nested in a section (or in a module). To define a server-only or client-only value, close the section first.
 
 ```ocaml
 
@@ -67,7 +67,7 @@ Replace the content of file `app/ex.eliom` by the code above. Download the [CSS 
 This section gives very quick explanations on the rest of the program. For more detailed explanations, see the tutorial for the graffiti app or the manual of each of the projects.
 
 - The client side program is sent with the first page belonging to the application (registered through module `Ex_app`).
-- The `##` is used to call a JS method from OCaml and `##.` to access a JS object field (See [Js\_of\_ocaml's documentation](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx.html)).
+- The `##` is used to call a JS method from OCaml and `##.` to access a JS object field (See `Js_of_ocaml's documentation`).
 - If there are several services in your application, the client-side program will be sent only with the first page, and will not stop if you go to another page of the application.
 - `Eliom.Client.onload f` calls `f` once the page is in place. The client-side program may start before the page is completely loaded, so this is how it can modify the page safely.
 - `Lwt` is the concurrent library used to program threads on both client and server sides. A function that waits for something (an event, a network answer, ...) returns a *promise*, of type `'a Lwt.t`, without blocking the rest of the program. `Lwt.return` enables creating an already-fulfilled promise.

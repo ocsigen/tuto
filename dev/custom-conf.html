@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Custom configuration options — Doc</title>
+  <title>Custom configuration options — Tutorial</title>
   <link rel="stylesheet" href="/css/style.css"/>
   <link rel="stylesheet" href="/css/ocsigen-odoc.css"/>
   <link rel="alternate" type="text/markdown" href="./custom-conf.md"/>
@@ -31,7 +31,7 @@
      /wodoc/ prefix. -->
 <div class="page-header">
   <p class="logo-ocsigen"><a href="/"><img src="/img/ocsigen-white.svg" alt="Ocsigen"/></a></p>
-  <p class="logo-subproject">Doc</p>
+  <p class="logo-subproject">Tutorial</p>
 
   <div class="mainmenu">
     <p class="mainmenu-home" data-wodoc-page="githubio"><a href="/">Home</a></p>
@@ -105,7 +105,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -128,6 +127,7 @@
 <li class="ml3 current" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -167,7 +167,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -190,6 +189,7 @@
 <li class="ml3 current" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -201,20 +201,23 @@
       <article class="rightcol">
         
         <h1 id="custom-configuration-options">Custom configuration options</h1><aside class="concepts"><p><b>Concepts</b></p><p>Custom configuration options</p></aside><p>It is not convenient to have to edit the code to change some configurations, like the directory where an application saves the files uploaded by its users. Fortunately Ocsigen provides a mechanism to extend its configuration file.</p>
-<h2 id="basic-interface">Basic interface</h2><p><code>Eliom.Config.get_config</code> returns the content of the <code>&lt;eliom&gt;</code> element of the configuration file, as a list of <code>Xml.xml</code> values from the <code>xml-light</code> library (add <code>xml-light</code> to the <code>libraries</code> of your <code>dune</code> file):</p><pre class="language-ocaml"><code>let static_dir =
-  match Eliom.Config.get_config () with
-  | [Xml.Element (&quot;staticdir&quot;, [], [Xml.PCData dir])] -&gt; dir
-  | [] -&gt;
-    raise (Ocsigen.Extensions.Error_in_config_file
-             &quot;staticdir must be configured&quot;)
-  | _ -&gt;
-    raise (Ocsigen.Extensions.Error_in_config_file
-             &quot;Unexpected content inside config&quot;)</code></pre><p>This will add a mandatory child to the eliom tag in the configuration file:</p><pre>&lt;eliom module=&quot;path/to/your/module.cma&quot;&gt;
+<h2 id="basic-interface">Basic interface</h2><p><code>Eliom.Config.get_config</code> returns the content of the element of the configuration file that loads your module (<code>&lt;eliommodule&gt;</code>, or <code>&lt;eliom&gt;</code>), as a list of <code>Xml.xml</code> values from the <code>xml-light</code> library (add <code>xml-light</code> to the <code>libraries</code> of your <code>dune</code> file). Call it during the initialisation of your module. It fails when there is no configuration file, for instance when your program runs Ocsigen Server as a library: check it with <code>Ocsigen.Config.has_configuration_file</code> first, as the <code>os</code> template does:</p><pre class="language-ocaml"><code>let static_dir =
+  if not (Ocsigen.Config.has_configuration_file ())
+  then &quot;local/var/www/static&quot; (* the default value *)
+  else
+    match Eliom.Config.get_config () with
+    | [Xml.Element (&quot;staticdir&quot;, [], [Xml.PCData dir])] -&gt; dir
+    | [] -&gt;
+      raise (Ocsigen.Extensions.Error_in_config_file
+               &quot;staticdir must be configured&quot;)
+    | _ -&gt;
+      raise (Ocsigen.Extensions.Error_in_config_file
+               &quot;Unexpected content inside config&quot;)</code></pre><p>With a configuration file, this adds a mandatory child to the <code>&lt;eliommodule&gt;</code> element:</p><pre>&lt;eliommodule findlib-package=&quot;mysite&quot;&gt;
   &lt;staticdir&gt;/tmp/static&lt;/staticdir&gt;
-&lt;/eliom&gt;</pre><h2 id="declarative-interface">Declarative interface</h2><p>Module <code>Eliom.Config</code> also lets you describe the elements and attributes you expect, and parses them for you. For instance, here is how you can add an element <code>&lt;LDAP&gt;</code> in the configuration file to store a list of LDAP servers your application interacts with:</p><pre>&lt;eliom module=&quot;path/to/your/module.cma&quot;&gt;
+&lt;/eliommodule&gt;</pre><h2 id="declarative-interface">Declarative interface</h2><p>Module <code>Eliom.Config</code> also lets you describe the elements and attributes you expect, and parses them for you. For instance, here is how you can add an element <code>&lt;LDAP&gt;</code> in the configuration file to store a list of LDAP servers your application interacts with:</p><pre>&lt;eliommodule findlib-package=&quot;mysite&quot;&gt;
   &lt;LDAP host=&quot;ldap1.example.com&quot;/&gt;
   &lt;LDAP host=&quot;ldap2.example.com&quot; port=&quot;636&quot;/&gt;
-&lt;/eliom&gt;</pre><p><code>Eliom.Config.parse_config</code> processes the whole content of the <code>&lt;eliom&gt;</code> element: it rejects any other child (such as the <code>&lt;staticdir&gt;</code> of the previous example), unless you handle it with its <code>~other_elements</code> parameter.</p><pre class="language-ocaml"><code>(* An LDAP server is characterized by a host and a port. *)
+&lt;/eliommodule&gt;</pre><p><code>Eliom.Config.parse_config</code> processes the whole content of the <code>&lt;eliommodule&gt;</code> element: it rejects any other child (such as the <code>&lt;staticdir&gt;</code> of the previous example), unless you handle it with its <code>~other_elements</code> parameter.</p><pre class="language-ocaml"><code>(* An LDAP server is characterized by a host and a port. *)
 type ldap_configuration = {
   mutable host : string;
   mutable port : int;
@@ -251,7 +254,9 @@ let ldap_configuration = Ocsigen.Extensions.Configuration.(
   element ~init ~name ~obligatory ~attributes ()
 )
 
-let () = Eliom.Config.parse_config [ldap_configuration]</code></pre>
+let () =
+  if Ocsigen.Config.has_configuration_file ()
+  then Eliom.Config.parse_config [ldap_configuration]</code></pre>
       </article>
     </div>
   </div>

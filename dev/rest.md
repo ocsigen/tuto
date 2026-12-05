@@ -115,7 +115,7 @@ Next step is to define our API services. We define four of them with the same pa
 
 - GET method will be used to access the database, either all of it if no identifier is provided, or a single resource otherwise. An error will be returned if no resource matches the identifier.
 - POST method will be used to create a new resource (or update it if it already exists). We set a single POST parameter: `Eliom.Parameter.raw_post_data`, in order to retrieve raw JSON and bypass POST parameters decoding.
-- PUT method will be used to update an existing resource. An error will be returned if no resource matches the identifier. We don't need to define POST parameters: PUT services take `Eliom.Parameter.raw_post_data` as default content.
+- PUT method will be used to update an existing resource. An error will be returned if no resource matches the identifier. We don't need to define POST parameters: PUT and DELETE services can only receive their body as `Eliom.Parameter.raw_post_data`.
 - DELETE method will be used to delete a resource. Deleting a location that does not exist also succeeds: DELETE is idempotent.
 ```ocaml
 let read_service =

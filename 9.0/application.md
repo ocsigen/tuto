@@ -101,7 +101,7 @@ In both cases, the two extensions Staticmod and Eliom are called successively:
 
 There are several ways to create pages for Eliom. You can generate pages as strings (as in other web frameworks). However, it is preferable to generate HTML in a way that provides compile-time HTML correctness guarantees. This tutorial achieves this by using the module `Eliom.Content.Html.D`, which is implemented using the `TyXML` library. The module defines a construction function for each HTML tag.
 
-*Note that it is also possible to use the usual HTML syntax directly in OCaml, cf. [the TyXML syntax extension](https://ocsigen.org/tyxml/latest/tyxml/ppx.html).*
+*Note that it is also possible to use the usual HTML syntax directly in OCaml, cf. `the TyXML syntax extension`.*
 
 The TyXML library (and thus `Eliom.Content.Html.D`) is very strict and compels you to respect HTML standard (with some limitations). For example if you write:
 
@@ -207,7 +207,7 @@ where `typ` is the type of an expression `expr` on the client. Note, that such a
 
 **Concept: Js\_of\_ocaml**
 
-The client-side parts of the program are compiled to JavaScript by `js_of_ocaml`. (Technically, `js_of_ocaml` compiles OCaml bytecode to JavaScript.) It is easy [to bind JavaScript libraries](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/javascript-interop.html) so that OCaml programs can call JavaScript functions. In the example, we are using the `Js_of_ocaml.Dom_html` module, which is a binding that allows the manipulation of an HTML page.
+The client-side parts of the program are compiled to JavaScript by `js_of_ocaml`. (Technically, `js_of_ocaml` compiles OCaml bytecode to JavaScript.) It is easy `to bind JavaScript libraries` so that OCaml programs can call JavaScript functions. In the example, we are using the `Js_of_ocaml.Dom_html` module, which is a binding that allows the manipulation of an HTML page.
 
 Js\_of\_ocaml is using a syntax extension to call JavaScript methods:
 
@@ -215,7 +215,7 @@ Js\_of\_ocaml is using a syntax extension to call JavaScript methods:
 - `obj##.m` to get a property,
 - `obj##.m := e` to set a property, and
 - `new%js constr a b c` to call a JavaScript constructor.
-More information can be found in the Js\_of\_ocaml manual, on [the syntax extension page](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx.html).
+More information can be found in the Js\_of\_ocaml manual, on `the syntax extension page`.
 
 ### Accessing server side variables on client side code
 
@@ -487,7 +487,7 @@ type%shared messages =
     ((int * int * int) * int * (int * int) * (int * int))
     [@@deriving json]
 ```
-We annotate the type declaration with `[@@deriving json]` to allow type-safe deserialization of this type. Eliom forces you to use this in order to avoid server crashes if a client sends corrupted data. This annotation is provided by the [JSON deriver of Js\_of\_ocaml](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx-deriving.html), which the project created by Eliom distillery already uses. You need to do that for each type of data sent by the client to the server. This annotation can only be added on types containing exclusively basic types, or other types annotated with `[@@deriving json]`.
+We annotate the type declaration with `[@@deriving json]` to allow type-safe deserialization of this type. Eliom forces you to use this in order to avoid server crashes if a client sends corrupted data. This annotation is provided by the `JSON deriver of Js_of_ocaml`, which the project created by Eliom distillery already uses. You need to do that for each type of data sent by the client to the server. This annotation can only be added on types containing exclusively basic types, or other types annotated with `[@@deriving json]`.
 
 *Note:* the current version of this deriver generates code that triggers warning 39 (unused `rec` flag), which dune turns into an error in its default (development) profile. Until this is fixed, add this line to the `dune` file at the root of the project:
 
@@ -504,7 +504,7 @@ To write draw commands into the bus, we just replace the function `line` in `ini
 ```ocaml
 let line ev =
   let v = compute_line ev in
-  let _ = Eliom.Bus.write ~%bus v in
+  Lwt.async (fun () -> Eliom.Bus.write ~%bus v);
   draw ctx v;
   Lwt.return ()
 in
@@ -551,7 +551,7 @@ Then regenerate the rules:
 ```shell
 $ dune runtest --auto-promote
 ```
-This command shows the changes in the generated rules as a failure, and writes them to `app/dune`: running it again succeeds.
+This command shows the changes in the generated rules as a failure, and writes them to `app/dune`: running it again succeeds. Also add `ocsigen-toolkit` to the `depends` field of the package in `dune-project`.
 
 To create the widget, we replace `page` by :
 
@@ -694,7 +694,7 @@ Cairo is used on the server only. Add it to the `--server-libraries` option of `
    --server-libraries
    ocsipersist-sqlite,cairo2
 ```
-and regenerate the rules with `dune runtest --auto-promote`.
+and regenerate the rules with `dune runtest --auto-promote`. Also add `cairo2` to the `depends` field of the package in `dune-project`.
 
 The `draw_server` function below is the equivalent of the `draw` function on the server side and the `image_string` function outputs the PNG image in a string.
 
@@ -750,7 +750,7 @@ There are also several other output modules, for example:
 - `Eliom.Registration.Redirection` to create a redirection towards another page
 - `Eliom.Registration.Any` to create services that decide late what they want to send
 - `Eliom.Registration.Ocaml` to send any OCaml data to be used in a client side program
-- `Eliom.Registration.Action` to create service with no output (the handler function just performs a side effect on the server) and reload the current page (or not). We will see an example of actions in the next chapter.
+- `Eliom.Registration.Action` to create service with no output (the handler function just performs a side effect on the server) and reload the current page (or not). We will see an example of actions in the [Implementing Web Interaction Using Eliom](./interaction.md) tutorial.
 
 We now want to load the initial image once the canvas is created. Add the following lines just after the creation of the canvas context in `init_client`:
 
@@ -769,7 +769,7 @@ As we are now using `Eliom.Content.Html.D` in both client and server sections, w
 ```ocaml
 open%shared Eliom.Content.Html.D
 ```
-Finally, we can add a new canvas where we would draw a visualisation of the current size of the brush. The complete code of this application can be found [here](https://github.com/ocsigen/graffiti/tree/master/simple).
+The complete code of this application can be found [here](https://github.com/ocsigen/graffiti/tree/master/simple).
 
 If you run the application with the `ocsigenserver` command and `graffiti.conf`, you do not need to change the configuration file: the server loads Ocsigen Toolkit and Cairo automatically, as dependencies of the library `graffiti`.
 
@@ -779,5 +779,6 @@ The first version of the program is now complete.
 
 - Add a button that allows download the current image, and saving it to the hard disk (reuse the service `imageservice`).
 - Add a button with a color picker to select a color from the drawing. Pressing the button changes the mouse cursor, and disables current mouse events until the next mouse click event on the document. Then the color palette changes to the color of the pixel clicked. (Use the function `Dom_html.pixel_get`).
+- Add a small canvas showing the current size of the brush.
 
-If you want to continue learning client-server programming with Eliom and build your first application, we suggest to read [the tutorial about Ocsigen Start](./start.md).
+The [second part of this tutorial](./misc.md) turns Graffiti into a multi-user application, with traditional Web interaction (connection, sessions). To build your own application, start from [Ocsigen Start](./start.md) if you have not done it yet.

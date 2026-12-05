@@ -16,7 +16,6 @@ The reference manuals and APIs of these libraries are in their own packages: `El
 
 - [Install Ocsigen](https://ocsigen.org/install)
 - [Your first app in 5 minutes](./start.md)
-- [Interactive tutorial: Writing a chat app](https://ocsigen.org/talks/tutochat.html)
 - [Client/server application: Graffiti](./application.md)
 - [Eliom apps basics: writing client-server widgets](./tutowidgets.md)
 - [Session data: Eliom references](./how-to-register-session-data.md)
@@ -39,6 +38,7 @@ The reference manuals and APIs of these libraries are in their own packages: `El
 - [Custom configuration](./custom-conf.md)
 - [RESTful JSON API](./rest.md)
 - [Persistent tables with Ocsipersist](./ocsipersist.md)
+- [Interactive tutorial: Writing a chat app](https://ocsigen.org/talks/tutochat.html) (written for an older version of Eliom: the names of modules and templates have changed since)
 
 ## How-to
 

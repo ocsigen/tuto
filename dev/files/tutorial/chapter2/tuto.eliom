@@ -75,7 +75,7 @@ let account_form () = Eliom.Content.Html.D.(
           label [txt "password: "];
           Form.input ~input_type:`Password ~name:name2 Form.string;
           br ();
-          Form.input ~input_type:`Submit ~value:"Connect" Form.string
+          Form.input ~input_type:`Submit ~value:"Create account" Form.string
          ]]) ()
 )
 
@@ -174,7 +174,8 @@ let () = Eliom.Content.Html.D.(
       let _ = Eliom.Registration.Action.register
         ~service:create_account_service
         (fun () () ->
-          users := (name, pwd)::!users;
+          if not (List.mem_assoc name !users)
+          then users := (name, pwd)::!users;
           Lwt.return ())
       in
       Lwt.return

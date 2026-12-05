@@ -8,25 +8,28 @@ It is not convenient to have to edit the code to change some configurations, lik
 
 ## Basic interface
 
-`Eliom.Config.get_config` returns the content of the `<eliom>` element of the configuration file, as a list of `Xml.xml` values from the `xml-light` library (add `xml-light` to the `libraries` of your `dune` file):
+`Eliom.Config.get_config` returns the content of the element of the configuration file that loads your module (`<eliommodule>`, or `<eliom>`), as a list of `Xml.xml` values from the `xml-light` library (add `xml-light` to the `libraries` of your `dune` file). Call it during the initialisation of your module. It fails when there is no configuration file, for instance when your program runs Ocsigen Server as a library: check it with `Ocsigen.Config.has_configuration_file` first, as the `os` template does:
 
 ```ocaml
 let static_dir =
-  match Eliom.Config.get_config () with
-  | [Xml.Element ("staticdir", [], [Xml.PCData dir])] -> dir
-  | [] ->
-    raise (Ocsigen.Extensions.Error_in_config_file
-             "staticdir must be configured")
-  | _ ->
-    raise (Ocsigen.Extensions.Error_in_config_file
-             "Unexpected content inside config")
+  if not (Ocsigen.Config.has_configuration_file ())
+  then "local/var/www/static" (* the default value *)
+  else
+    match Eliom.Config.get_config () with
+    | [Xml.Element ("staticdir", [], [Xml.PCData dir])] -> dir
+    | [] ->
+      raise (Ocsigen.Extensions.Error_in_config_file
+               "staticdir must be configured")
+    | _ ->
+      raise (Ocsigen.Extensions.Error_in_config_file
+               "Unexpected content inside config")
 ```
-This will add a mandatory child to the eliom tag in the configuration file:
+With a configuration file, this adds a mandatory child to the `<eliommodule>` element:
 
 ```
-<eliom module="path/to/your/module.cma">
+<eliommodule findlib-package="mysite">
   <staticdir>/tmp/static</staticdir>
-</eliom>
+</eliommodule>
 ```
 
 ## Declarative interface
@@ -34,12 +37,12 @@ This will add a mandatory child to the eliom tag in the configuration file:
 Module `Eliom.Config` also lets you describe the elements and attributes you expect, and parses them for you. For instance, here is how you can add an element `<LDAP>` in the configuration file to store a list of LDAP servers your application interacts with:
 
 ```
-<eliom module="path/to/your/module.cma">
+<eliommodule findlib-package="mysite">
   <LDAP host="ldap1.example.com"/>
   <LDAP host="ldap2.example.com" port="636"/>
-</eliom>
+</eliommodule>
 ```
-`Eliom.Config.parse_config` processes the whole content of the `<eliom>` element: it rejects any other child (such as the `<staticdir>` of the previous example), unless you handle it with its `~other_elements` parameter.
+`Eliom.Config.parse_config` processes the whole content of the `<eliommodule>` element: it rejects any other child (such as the `<staticdir>` of the previous example), unless you handle it with its `~other_elements` parameter.
 
 ```ocaml
 (* An LDAP server is characterized by a host and a port. *)
@@ -79,5 +82,7 @@ let ldap_configuration = Ocsigen.Extensions.Configuration.(
   element ~init ~name ~obligatory ~attributes ()
 )
 
-let () = Eliom.Config.parse_config [ldap_configuration]
+let () =
+  if Ocsigen.Config.has_configuration_file ()
+  then Eliom.Config.parse_config [ldap_configuration]
 ```

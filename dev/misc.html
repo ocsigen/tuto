@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>Traditional web interaction in a client-server app — Doc</title>
+  <title>Traditional web interaction in a client-server app — Tutorial</title>
   <link rel="stylesheet" href="/css/style.css"/>
   <link rel="stylesheet" href="/css/ocsigen-odoc.css"/>
   <link rel="alternate" type="text/markdown" href="./misc.md"/>
@@ -31,7 +31,7 @@
      /wodoc/ prefix. -->
 <div class="page-header">
   <p class="logo-ocsigen"><a href="/"><img src="/img/ocsigen-white.svg" alt="Ocsigen"/></a></p>
-  <p class="logo-subproject">Doc</p>
+  <p class="logo-subproject">Tutorial</p>
 
   <div class="mainmenu">
     <p class="mainmenu-home" data-wodoc-page="githubio"><a href="/">Home</a></p>
@@ -105,7 +105,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -128,6 +127,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -167,7 +167,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -190,6 +189,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -239,7 +239,7 @@ type drawing_canceller =
 
 let stop_drawing { message_thread; drawing_thread } =
   Lwt.cancel message_thread;
-  Lwt.cancel drawing_thread</code></pre><p><code>Lwt.cancel t</code> cancels the promise <code>t</code>: here, it stops the loop reading the messages of the bus, and the loop handling mouse events. For more information, see the <a href="./../../lwt/dev/lwt/index.html">Lwt programming guide</a> and <code>Eliom.Bus</code>.</p><pre class="language-ocaml"><code>let launch_client_canvas bus image_elt canvas_elt slider =
+  Lwt.cancel drawing_thread</code></pre><p><code>Lwt.cancel t</code> cancels the promise <code>t</code>: here, it stops the loop reading the messages of the bus, and the loop handling mouse events. Option <code>~cancel_handler:true</code> of <code>mousedowns</code> makes the cancellation also stop a drawing in progress. For more information, see the <a href="./../../lwt/dev/lwt/index.html">Lwt programming guide</a> and <code>Eliom.Bus</code>.</p><pre class="language-ocaml"><code>let launch_client_canvas bus image_elt canvas_elt slider =
   let canvas = Html.To_dom.of_canvas canvas_elt in
   let ctx = canvas##(getContext (Dom_html._2d_)) in
   ctx##.lineCap := Js.string &quot;round&quot;;
@@ -273,14 +273,14 @@ let stop_drawing { message_thread; drawing_thread } =
   in
   let line ev =
     let v = compute_line ev in
-    let _ = Eliom.Bus.write bus v in
+    Lwt.async (fun () -&gt; Eliom.Bus.write bus v);
     draw ctx v;
     Lwt.return ()
   in
   let t = Lwt_stream.iter (draw ctx) (Eliom.Bus.stream bus) in
   let drawing_thread =
     Lwt_js_events.(
-      mousedowns canvas (fun ev _ -&gt;
+      mousedowns ~cancel_handler:true canvas (fun ev _ -&gt;
         Dom.preventDefault ev;
         set_coord ev;
         let* () = line ev in
@@ -441,7 +441,7 @@ let%server () =
       [h1 [txt name];
        choose_drawing_form ();
        canvas;
-       div [slider]])</code></pre><p>The function registered by <code>Eliom.Client.onunload</code> will be called when the page changes inside the application: the client-side program keeps running, so we stop the loops of the previous drawing.</p><p>At this point, you can compile and run your application (<code>dune build</code>, then <code>dune exec graffiti</code>), and go to <a href="http://localhost:8080/">http://localhost:8080/</a>.</p><h3 id="mixing-client-server-application-with-traditional-web-interaction">Mixing client-server application with traditional web interaction</h3><p>We now want to restrict the site to connected users.</p><p>From the <a href="interaction.html" title="interaction">previous tutorial</a>, we copy the code handling users to <code>server.ml</code>, after the definition of <code>make_page</code> (and add <code>open Lwt.Syntax</code> at the beginning of the file):</p><pre class="language-ocaml"><code>let connection_service = Eliom.Service.create
+       div [slider]])</code></pre><p>The function registered by <code>Eliom.Client.onunload</code> will be called when the page changes inside the application: the client-side program keeps running, so we stop the loops of the previous drawing.</p><p>At this point, you can compile and run your application (<code>dune build</code>, then <code>dune exec graffiti</code>), and go to <a href="http://localhost:8080/">http://localhost:8080/</a>.</p><h3 id="mixing-client-server-application-with-traditional-web-interaction">Mixing client-server application with traditional web interaction</h3><p>We now want to restrict the site to connected users.</p><p>We add the code handling users to <code>server.ml</code>, after the definition of <code>make_page</code> (and add <code>open Lwt.Syntax</code> at the beginning of the file). It is adapted from the <a href="interaction.html" title="interaction">previous tutorial</a>, but stores the users in an Ocsipersist table, and uses session groups:</p><pre class="language-ocaml"><code>let connection_service = Eliom.Service.create
     ~path:Eliom.Service.No_path
     ~meth:(Eliom.Service.Post (
       Eliom.Parameter.unit,
@@ -476,7 +476,15 @@ let () = Eliom.Registration.Action.register
   ~service:create_account_service
   (fun () (name, pwd) -&gt;
     let* user_table = user_table in
-    Ocsipersist.Polymorphic.add user_table name pwd)
+    (* Refuse a name that is already taken. Two simultaneous requests
+       for the same new name could still both succeed. *)
+    Lwt.catch
+      (fun () -&gt;
+        let* _ = Ocsipersist.Polymorphic.find user_table name in
+        Lwt.return_unit)
+      (function
+        | Not_found -&gt; Ocsipersist.Polymorphic.add user_table name pwd
+        | exn -&gt; Lwt.reraise exn))
 
 let () = Eliom.Registration.Action.register
   ~service:connection_service

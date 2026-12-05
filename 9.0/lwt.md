@@ -144,4 +144,4 @@ let rec map_serial f l =
 
 ## More documentation
 
-Have a look at `Lwt's manual` for more details about Lwt. You will learn how to handle exceptions (using `Lwt.fail` and `Lwt.catch`). You will also learn for example how to create a thread that waits until it is awaken (using `Lwt.wait` and `Lwt.wakeup`).
+Have a look at `Lwt's manual` for more details about Lwt. You will learn how to handle exceptions (using `raise`, `Lwt.catch`, and `Lwt.reraise` in the catch-all case; `Lwt.fail` is only needed to create a rejected promise without raising). You will also learn for example how to create a thread that waits until it is awakened (using `Lwt.wait` and `Lwt.wakeup`).

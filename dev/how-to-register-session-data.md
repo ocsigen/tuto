@@ -1,6 +1,6 @@
 # How to register session data?
 
-It is very easy to register session data using *Eliom references*. Just create an Eliom reference of *scope* session and its value will be different for each session (one session \= one browser process).
+It is very easy to register session data using *Eliom references*. Just create an Eliom reference of *scope* session and its value will be different for each session (usually, one session \= one browser, as sessions are implemented with cookies).
 
 But most of the time, what we want is to store data for one user, not for one browser instance. To do that, we group all the sessions for one user together, by creating a group of sessions. The name of the group may be for example the user id.
 
@@ -19,7 +19,7 @@ let open_session login password =
     Lwt.return ())
   else (* wrong password *) Lwt.return ()
 ```
-This sets the group of the *volatile data session*, which volatile Eliom references use. For persistent Eliom references, also call `Eliom.State.set_persistent_data_session_group`. If you use `Ocsigen Start`, its function `Os.Session.connect` does all this for you.
+This sets the group of the *volatile data session*, which volatile Eliom references use. For persistent Eliom references, also call `Eliom.State.set_persistent_data_session_group`, and for services registered with the group scope, `Eliom.State.set_service_session_group`. If you use `Ocsigen Start`, its function `Os.Session.connect` does all this for you.
 
 If you want to store user data, just create a global Eliom reference of scope group:
 

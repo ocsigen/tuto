@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>HTML in 5 minutes — Doc</title>
+  <title>HTML in 5 minutes — Tutorial</title>
   <link rel="stylesheet" href="/css/style.css"/>
   <link rel="stylesheet" href="/css/ocsigen-odoc.css"/>
   <link rel="alternate" type="text/markdown" href="./html.md"/>
@@ -31,7 +31,7 @@
      /wodoc/ prefix. -->
 <div class="page-header">
   <p class="logo-ocsigen"><a href="/"><img src="/img/ocsigen-white.svg" alt="Ocsigen"/></a></p>
-  <p class="logo-subproject">Doc</p>
+  <p class="logo-subproject">Tutorial</p>
 
   <div class="mainmenu">
     <p class="mainmenu-home" data-wodoc-page="githubio"><a href="/">Home</a></p>
@@ -105,7 +105,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -128,6 +127,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -167,7 +167,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -190,6 +189,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -219,7 +219,7 @@
            | `Style
            | `Template ]
        The second variant type does not allow tag(s) `PCDATA</pre><p>where <code>Html_types.head_content_fun</code> is the type of content allowed inside <code>&lt;head&gt;</code> (<code>&lt;base&gt;</code>, <code>&lt;command&gt;</code>, <code>&lt;link&gt;</code>, <code>&lt;meta&gt;</code>, etc.). Notice that <code>`PCDATA</code> (i.e. raw text) is not included in this polymorphic variant type, which means that <code>&lt;head&gt;</code> cannot contain raw text.</p><h3 id="attributes">Attributes</h3><p>Attributes are given to functions using optional argument <code>?a</code>.</p><p>Example:</p><pre class="language-ocaml"><code>div ~a:[a_id &quot;the_id&quot;; a_class [&quot;firstclass&quot;; &quot;secondclass&quot;]]
-  [ txt &quot;blah&quot; ]</code></pre><h2 id="ocaml-node-and-dom-nodes">OCaml node and DOM nodes</h2><h3 id="conversions">Conversions</h3><p>Tyxml builds OCaml nodes. If you are using it server side, they are serialized as an XML text before being sent to the browser. On client side, if you want to get the DOM node corresponding to an OCaml node, use functions from module <code>Eliom.Content.Html.To_dom</code>, for example <code>Eliom.Content.Html.To_dom.of_element</code>, or <code>Eliom.Content.Html.To_dom.of_input</code>, <code>Eliom.Content.Html.To_dom.of_textarea</code>, etc.</p><p>If the node has been created with <code>Eliom.Content.Html.F</code> (functional nodes), a new DOM node will be created every time you call such a conversion function.</p><p>If the node has been created with <code>Eliom.Content.Html.D</code>, the conversion function will return the exact DOM node that exists in the page (and always the same one). If this &quot;D&quot; node is created server-side, Eliom will automatically add a identifier in the HTML page to be able to find it back.</p><p>Example:</p><pre class="language-ocaml"><code>[%%shared
+  [ txt &quot;blah&quot; ]</code></pre><h2 id="ocaml-node-and-dom-nodes">OCaml node and DOM nodes</h2><h3 id="conversions">Conversions</h3><p>Tyxml builds OCaml nodes. If you are using it server side, they are serialized as an XML text before being sent to the browser. On client side, if you want to get the DOM node corresponding to an OCaml node, use functions from module <code>Eliom.Content.Html.To_dom</code>, for example <code>Eliom.Content.Html.To_dom.of_element</code>, or <code>Eliom.Content.Html.To_dom.of_input</code>, <code>Eliom.Content.Html.To_dom.of_textarea</code>, etc.</p><p>If the node has been created with <code>Eliom.Content.Html.F</code> (functional nodes), a new DOM node will be created every time you call such a conversion function.</p><p>If the node has been created with <code>Eliom.Content.Html.D</code>, the conversion function will return the exact DOM node that exists in the page (and always the same one). If this &quot;D&quot; node is created server-side, Eliom will automatically add an identifier in the HTML page to be able to find it back.</p><p>Example:</p><pre class="language-ocaml"><code>[%%shared
   open Eliom.Content.Html
 ]
 
@@ -229,7 +229,7 @@ let%server create_widget () =
     (Lwt.async (fun () -&gt;
        Lwt_js_events.clicks (To_dom.of_element ~%d) (fun _ _ -&gt; ... ))
      : unit)];
-  d</code></pre><p>Here, <code>d</code> must be a &quot;D&quot; node, as we want to bind click events on the actual node (that is already in the page), not create a new one.</p><p>Remember to use &quot;D&quot; nodes if you want to use it in a injection (<code>~%d</code>). If you do not want to bother about &quot;D&quot; or &quot;F&quot; nodes, use &quot;D&quot; nodes by default (even if it will generate too much identifiers in the page). But remember that, the DOM semantics implies that &quot;D&quot; nodes cannot be inserted twice in a page.</p><h3 id="manip">Manip</h3><p>Module <code>Eliom.Content.Html.Manip</code> makes it possible to manipulate OCaml nodes without conversions (add them in a page, replace a node, add as child of another node, add a class, etc.).</p><h3 id="reactive-nodes">Reactive nodes</h3><p>Module <code>Eliom.Content.Html.R</code> makes it possible to create reactive nodes, that is, nodes that will be updated automatically when the data on which they depend change.</p><p>It is based on module <a href="https://erratique.ch/software/react/doc/React/index.html">React</a>, which implements functional reactive programming for OCaml.</p><h2 id="more-documentation">More documentation</h2><p>Have a look at <a href="https://ocsigen.org/tyxml/latest/tyxml/index.html">Tyxml's manual</a> and <a href="./../../eliom/dev/clientserver/html.html">Eliom&#x27;s manual</a> for more documentation about HTML manipulation in OCaml.</p>
+  d</code></pre><p>Here, <code>d</code> must be a &quot;D&quot; node, as we want to bind click events on the actual node (that is already in the page), not create a new one.</p><p>Remember to use &quot;D&quot; nodes if you want to use it in an injection (<code>~%d</code>). If you do not want to bother about &quot;D&quot; or &quot;F&quot; nodes, use &quot;D&quot; nodes by default (even if it will generate too many identifiers in the page). But remember that, the DOM semantics implies that &quot;D&quot; nodes cannot be inserted twice in a page.</p><h3 id="manip">Manip</h3><p>Module <code>Eliom.Content.Html.Manip</code> makes it possible to manipulate OCaml nodes without conversions (add them in a page, replace a node, add as child of another node, add a class, etc.).</p><h3 id="reactive-nodes">Reactive nodes</h3><p>Module <code>Eliom.Content.Html.R</code> makes it possible to create reactive nodes, that is, nodes that will be updated automatically when the data on which they depend change.</p><p>It is based on module <a href="https://erratique.ch/software/react/doc/React/index.html">React</a>, which implements functional reactive programming for OCaml.</p><h2 id="more-documentation">More documentation</h2><p>Have a look at <a href="./../../tyxml/dev/tyxml/index.html">Tyxml&#x27;s manual</a> and <a href="./../../eliom/dev/clientserver/html.html">Eliom&#x27;s manual</a> for more documentation about HTML manipulation in OCaml.</p>
       </article>
     </div>
   </div>

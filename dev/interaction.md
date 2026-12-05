@@ -6,7 +6,7 @@ We assume you have read at least the first section of the previous chapter, whic
 
 We will create a simple web site with one main page and a page for each user (assuming we have several users already created). Then we will add a login/connection form. We will also add a registration form, in order to learn how to create *dynamically* new services, and why it is very useful.
 
-The [full code](https://github.com/ocsigen/tuto/tree/master/tutos/dev/manual/files/tutorial/chapter2) of the program can be downloaded.
+The [full code](https://github.com/ocsigen/tuto/tree/master/tutos/dev/manual/files/tutorial/chapter2) of the program can be downloaded (up to the section [Wrapping the server handler](./#wrap), which it does not include).
 
 ## Services
 
@@ -219,7 +219,7 @@ Services using the POST HTTP method are created using the function `Eliom.Servic
 
 If the fallback has GET parameters, your service will have both GET and POST parameters. In that case, GET parameters will be in the URL and POST parameters will probably come from a form. In HTML, it is not possible to mix GET and POST parameters in the same form.
 
-See also [the cheat-sheet](./basics.md) for an comprehensive overview on the different types of services.
+See also [the cheat-sheet](./basics.md) for a comprehensive overview on the different types of services.
 
 **Concept: POST or GET?**
 
@@ -373,14 +373,14 @@ let connection_box () = Eliom.Content.Html.D.(
 ```
 **Concept: Eliom references and extended sessions**
 
-Session data is stored in what we call *Eliom references*. It is a type of reference whose value depend on the session the user belongs to.
+Session data is stored in what we call *Eliom references*. It is a type of reference whose value depends on the session the user belongs to.
 
 Eliom is making the notion of session much more powerful by adding other *scopes* for Eliom references. Instead of limiting the scope to a session (that is: one browser), it is also possible to create Eliom references with scope
 
 - "client-side process" (`~scope:Eliom.Common.default_process_scope`),
-- or "group of sessions" (see later) (`~scope:Eliom.Common.default_group_scope`),
+- or "group of sessions" (see [Session data](./how-to-register-session-data.md)) (`~scope:Eliom.Common.default_group_scope`),
 - or "current request" (`~scope:Eliom.Common.request_scope`) (for example to cache the data during the request, or for *actions* to give information to subsequent service \-- see below).
-Example: Say you want to implement a game, and make possible to have several instances of the game running in several tabs of the browser. Store the score on server side, as a "client side process" Eliom reference.
+Example: Say you want to implement a game, and make possible to have several instances of the game running in several tabs of the browser. Store the score on server side, as a "client side process" Eliom reference. This scope needs a client-side program (see [writing client-server widgets](./tutowidgets.md)): the pages of this tutorial, registered with `Eliom.Registration.Html`, have none.
 
 Example: Grouping all the sessions for one user in a group of session makes possible to share a shopping basket between several devices (your mobile phone and your laptop for example).
 
@@ -578,7 +578,7 @@ let account_form () = Eliom.Content.Html.D.(
           label [txt "password: "];
           Form.input ~input_type:`Password ~name:name2 Form.string;
           br ();
-          Form.input ~input_type:`Submit ~value:"Connect" Form.string
+          Form.input ~input_type:`Submit ~value:"Create account" Form.string
          ]]) ()
 )
 
@@ -595,10 +595,13 @@ let _ = Eliom.Content.Html.D.(
   Eliom.Registration.Action.register
     ~service:create_account_service
     (fun () (name, pwd) ->
-      users := (name, pwd)::!users;
+      if not (List.mem_assoc name !users)
+      then users := (name, pwd)::!users;
       Lwt.return ())
 )
 ```
+We do not create an account whose name is already taken: otherwise, anyone could replace the password of an existing user, and take over their account.
+
 Then add the link to this service in the connection box:
 
 ```ocaml
@@ -620,9 +623,9 @@ let connection_box () = Eliom.Content.Html.D.(
 ```
 **Concept: Attached coservice**
 
-Now we want to return to the main page after account creation. We are using an *attached coservice*, that is, a service that is identified by both the path in the URL and a special coservice number (or name). A form to such a service will change the path and send parameters together with the coservice identifier (added automatically in an hidden field).
+Now we want to return to the main page after account creation. We are using an *attached coservice*, that is, a service that is identified by both the path in the URL and a special coservice number (or name). A form to such a service will change the path and send parameters together with the coservice identifier (added automatically in a hidden field).
 
-In this particular case, We could have used a regular service, as we do not really need the coservice identifier, but in many cases, you may want to distinguish between several services registered at the same path (and with same parameters). That's what attached coservices are made for.
+In this particular case, we could have used a regular service, as we do not really need the coservice identifier, but in many cases, you may want to distinguish between several services registered at the same path (and with same parameters). That's what attached coservices are made for.
 
 It looks great, but if we refresh the page after creating an account, we can see there is a problem. We are creating the same account over and over again. This is because we are calling the create\_account\_service each time we refresh the page, obviously we don't want that. To solve this issue we will implement a dynamically created and registered service with limited lifespan and number of uses.
 
@@ -661,7 +664,8 @@ We register an HTML handler on this service, with the confirmation page. As a si
       let _ = Eliom.Registration.Action.register
 	~service:create_account_service
         (fun () () ->
-          users := (name, pwd)::!users;
+          if not (List.mem_assoc name !users)
+          then users := (name, pwd)::!users;
           Lwt.return ())
       in
       Lwt.return
@@ -702,7 +706,7 @@ On the other hand, if you want to implement a *shopping basket*, you want it to 
 
 **Concept: Session services**
 
-Eliom also makes it possible to restrict the scope of services to a session, a group of sessions, or even a client side process (if you have a client side program running). It works exactly like the scope of Eliom references. To do that, just add the optional parameter `~scope` to the registration function. By default, the value is `Eliom.Common.global_scope` (visible for everyone). Other possible values: `Eliom.Common.default_session_scope`, `Eliom.Common.default_group_scope`, or `Eliom.Common.default_process_scope`.
+Eliom also makes it possible to restrict the scope of services to a session, a group of sessions, or even a client side process (if you have a client side program running). It works exactly like the scope of Eliom references. To do that, just add the optional parameter `~scope` to the registration function. By default, the value is `Eliom.Common.site_scope` (visible for everyone). Other possible values: `Eliom.Common.default_session_scope`, `Eliom.Common.default_group_scope`, or `Eliom.Common.default_process_scope`.
 
 It is possible to register again for a session, tab or group, services that have already been registered with public (site) visibility. In such cases, Eliom will try first tab services, then session services, then group services, and finally site services. This makes possible to register specialized versions of a service for one user, for example when she logs in.
 

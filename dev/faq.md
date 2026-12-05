@@ -41,7 +41,7 @@ To understand how an application is organised, read the [client-server applicati
 
 The generated projects build with dune. The `app` template runs with `dune build` then `dune exec myapp`; the `os` template with `make db-init db-create db-update` (once) then `make test.byte`. Details are in the `README.md` of the project and in the `distillery manual`.
 
-The client-side code is compiled to JavaScript, and to WebAssembly if you call `Eliom.Config.set_enable_wasm true` (the templates do): the server then sends the WebAssembly version to the browsers that support it.
+The client-side code is compiled to JavaScript, and also to WebAssembly in the templates (see `USE_WASM` in the `Makefile.options` of the `os` template). `Eliom.Config.set_enable_wasm true`, or `<wasm enabled="true"/>` in the configuration file, makes the server send the WebAssembly version to the browsers that support it (the templates enable it). It does not compile anything: the WebAssembly version must be built.
 
 ### How do I configure and launch Ocsigen Server?
 
@@ -181,7 +181,7 @@ let%server links =
   ; (* the current page: *)
     a ~service:Eliom.Service.reload_action [txt "Reload"] () ]
 ```
-`Eliom.Service.reload_action` links to the current page, whatever its URL. In a client-server application, clicking a link towards a service of the application changes page without leaving the client-side program. For a service that does not send a page of the application (a file, JSON...), add `~xhr:false`: otherwise the client-side program first requests it, then is told to leave the application and load it again. See `links and forms`.
+`Eliom.Service.reload_action` links to the current page, whatever its URL. In a client-server application, clicking a link towards a service of the application changes page without leaving the client-side program. Eliom makes plain links towards the services that never send a page of the application (registered with `File`, `String`, `Html`...). A service registered with `Any` may send either: when it does not send a page of the application (a file, JSON...), add `~xhr:false` to its links. Otherwise the client-side program first requests it, then is told to leave the application and load it again, and the service runs twice. See `links and forms`.
 
 ### How do I write a form?
 
@@ -632,7 +632,7 @@ On the first request, the server generates the page, as usual. The handler is sh
 
 ### How do I change page from client-side code?
 
-Call `Eliom.Client.change_page` with the service and its parameters (GET then POST). It works for any service, and generates the page on the client when the service is registered there:
+Call `Eliom.Client.change_page` with the service and its parameters (GET then POST). It works for any service that is not an OCaml service (registered with `Ocaml`), and generates the page on the client when the service is registered there:
 
 ```ocaml
 let%client go_to_item id = Eliom.Client.change_page ~service:item_page id ()
@@ -747,7 +747,7 @@ Call `Chat_notif.unlisten` when the user leaves the room. Without Ocsigen Start,
 
 With Ocsigen Start, you have nothing to do: when the server-side state of the tab is lost (server restarted, session closed or expired), the client restarts the application.
 
-Otherwise, reading from a channel raises `Eliom.Comet.Channel_full` or `Eliom.Comet.Channel_closed` when the server has lost it, and `Eliom.Comet.set_handle_exn_function` sets what to do for other errors. The simplest is to reload the page:
+Otherwise, reading from a channel raises `Eliom.Comet.Channel_closed` when the server has lost it (`Eliom.Comet.Channel_full` means that messages were lost because the client fell too far behind), and `Eliom.Comet.set_handle_exn_function` sets what to do for other errors. The simplest is to reload the page:
 
 ```ocaml
 let%client () =
@@ -846,7 +846,7 @@ let%rpc delete_photo (photo : int64) : unit Lwt.t =
     (fun myid photo -> Db.delete_photo ~owner:myid photo)
     photo
 ```
-`~allow` and `~deny` restrict access to groups of users. The `Opt` versions (`Os.Session.Opt.connected_fun`) also accept users who are not connected, with `None`. In the `os` template, pages use `Myapp_page.Opt.connected_page`, which also displays a connection form when needed.
+`~allow` and `~deny` restrict access to groups of users. The `Opt` versions (`Os.Session.Opt.connected_fun`) also accept users who are not connected, with `None`. In the `os` template, pages use `Myapp_page.Opt.connected_page`, and the header added by `Myapp_container.page` shows the connection box to users who are not connected.
 
 ### How do I know who the current user is?
 
@@ -947,7 +947,7 @@ let%client () =
        method greet name = Js.string ("Hello " ^ Js.to_string name)
     end)
 ```
-JavaScript can then call `myLib.greet("Alice")`. To pass an OCaml function as a callback, use `Js_of_ocaml.Js.wrap_callback`. See the [manual page on bindings](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/bindings.html).
+JavaScript can then call `myLib.greet("Alice")`. To pass an OCaml function as a callback, use `Js_of_ocaml.Js.wrap_callback`. See the Js\_of\_ocaml manual pages on `JavaScript interoperability` and on `exporting OCaml code to JavaScript`.
 
 ### How do I load a JavaScript library?
 
@@ -1086,7 +1086,7 @@ let%client hide_status_bar () =
   in
   Js.Optdef.iter status_bar (fun status_bar -> status_bar##hide)
 ```
-The type annotation lists the methods you call (see the [manual page on bindings](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/bindings.html)). This plugin is `cordova-plugin-statusbar`, which the template includes.
+The type annotation lists the methods you call (see the Js\_of\_ocaml `manual page on JavaScript interoperability`). This plugin is `cordova-plugin-statusbar`, which the template includes.
 
 ### How do I write logs?
 
@@ -1099,12 +1099,17 @@ module%shared Log = (val Logs.src_log src : Logs.LOG)
 let%shared accept_payment amount =
   Log.info (fun m -> m "payment of %d accepted" amount)
 ```
-By default, only warnings and errors are logged. Lower the level of a source in the configuration file:
+By default, only warnings and errors are logged. Lower the level of a source with a `<loglevel>` element inside `<server>` in the configuration file (since Ocsigen Server 8\.1):
 
 ```xml
 <loglevel source="myapp:payment" level="info"/>
 ```
-or for all sources with option `-v` of `ocsigenserver` (see the `configuration file documentation`).
+or while the server runs, with the `logs:` command of its command pipe (see the `configuration file documentation`):
+
+```shell
+echo "logs:myapp:payment info" > local/var/run/myapp-cmd
+```
+In your code, `Logs.Src.set_level src (Some Logs.Info)` does the same.
 
 ### How do I put my application in production?
 

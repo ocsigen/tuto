@@ -44,4 +44,4 @@ let () = Eliom.Registration.Action.register
 
 **Concept: Ocsipersist**
 
-Ocsipersist implements simple typed key/value tables. It can use different backends (SQLite, PostgreSQL or DBM). For more information see `Ocsipersist.table`.
+Ocsipersist implements simple typed key/value tables. It can use different backends (SQLite, PostgreSQL or DBM). For more information see `Ocsipersist.Polymorphic`.

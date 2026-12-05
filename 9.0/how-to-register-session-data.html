@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>How to register session data? — Doc</title>
+  <title>How to register session data? — Tutorial</title>
   <link rel="stylesheet" href="/css/style.css"/>
   <link rel="stylesheet" href="/css/ocsigen-odoc.css"/>
   <link rel="alternate" type="text/markdown" href="./how-to-register-session-data.md"/>
@@ -31,7 +31,7 @@
      /wodoc/ prefix. -->
 <div class="page-header">
   <p class="logo-ocsigen"><a href="/"><img src="/img/ocsigen-white.svg" alt="Ocsigen"/></a></p>
-  <p class="logo-subproject">Doc</p>
+  <p class="logo-subproject">Tutorial</p>
 
   <div class="mainmenu">
     <p class="mainmenu-home" data-wodoc-page="githubio"><a href="/">Home</a></p>
@@ -103,7 +103,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3 current" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -126,6 +125,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -163,7 +163,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3 current" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -186,6 +185,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -196,7 +196,7 @@
       </nav>
       <article class="rightcol">
         
-        <h1 id="how-to-register-session-data?">How to register session data?</h1><p>It is very easy to register session data using <em>Eliom references</em>. Just create an Eliom reference of <em>scope</em> session and its value will be different for each session (one session = one browser process).</p><p>But most of the time, what we want is to store data for one user, not for one browser instance. To do that, we group all the sessions for one user together, by creating a group of sessions. The name of the group may be for example the user id.</p><p>To create a session group, open the session by doing something like (where <code>check_password</code> and <code>get_userid</code> are your own functions):</p><pre class="language-ocaml"><code>open Lwt.Syntax
+        <h1 id="how-to-register-session-data?">How to register session data?</h1><p>It is very easy to register session data using <em>Eliom references</em>. Just create an Eliom reference of <em>scope</em> session and its value will be different for each session (usually, one session = one browser, as sessions are implemented with cookies).</p><p>But most of the time, what we want is to store data for one user, not for one browser instance. To do that, we group all the sessions for one user together, by creating a group of sessions. The name of the group may be for example the user id.</p><p>To create a session group, open the session by doing something like (where <code>check_password</code> and <code>get_userid</code> are your own functions):</p><pre class="language-ocaml"><code>open Lwt.Syntax
 
 let open_session login password =
   let* b = check_password login password in
@@ -206,7 +206,7 @@ let open_session login password =
       ~scope:Eliom.Common.default_session_scope
       (Int64.to_string (get_userid login));
     Lwt.return ())
-  else (* wrong password *) Lwt.return ()</code></pre><p>This sets the group of the <em>volatile data session</em>, which volatile Eliom references use. For persistent Eliom references, also call <code>Eliom.State.set_persistent_data_session_group</code>. If you use <a href="./../../ocsigen-start/latest/index.html">Ocsigen Start</a>, its function <code>Os.Session.connect</code> does all this for you.</p><p>If you want to store user data, just create a global Eliom reference of scope group:</p><pre class="language-ocaml"><code>
+  else (* wrong password *) Lwt.return ()</code></pre><p>This sets the group of the <em>volatile data session</em>, which volatile Eliom references use. For persistent Eliom references, also call <code>Eliom.State.set_persistent_data_session_group</code>, and for services registered with the group scope, <code>Eliom.State.set_service_session_group</code>. If you use <a href="./../../ocsigen-start/latest/index.html">Ocsigen Start</a>, its function <code>Os.Session.connect</code> does all this for you.</p><p>If you want to store user data, just create a global Eliom reference of scope group:</p><pre class="language-ocaml"><code>
 let myref =
   Eliom.Reference.Volatile.eref
     ~scope:Eliom.Common.default_group_scope

@@ -10,7 +10,7 @@
 Ocsigen is a complete framework for developing Web and mobile apps using cutting edge techniques. It can be used to write simple server side Web sites, client-side programs, or complex client-server Web and mobile apps. Its main characteristics are:
 
 - The use of a strongly typed language, *OCaml*, and a very advanced use of its type system to check many properties of a program at compile time. This allows to drastically reduce the development time of complex apps, and makes it easier to refactor the code to follow evolutions of its features. As an example, the conformance of generated HTML is checked at compile time, which makes it almost impossible to generate invalid pages.
-- *Multi-tier programming*: client and server sides of the application are written using the same language, and as a *single code*. Annotations in the code are used to indicate on which side the code is to be run. The client side parts are automatically extracted and compiled into JavaScript to be executed in the browser. This gives a lot of flexibility to the programmer, allowing for example to generate some parts of pages either on client or server code according to your needs. It also makes communication between server and client straightforward, as you can use server side variables in client code, or call a server side OCaml functions from client code.
+- *Multi-tier programming*: client and server sides of the application are written using the same language, and as a *single code*. Annotations in the code are used to indicate on which side the code is to be run. The client side parts are automatically extracted and compiled into JavaScript (or WebAssembly) to be executed in the browser. This gives a lot of flexibility to the programmer, allowing for example to generate some parts of pages either on client or server code according to your needs. It also makes communication between server and client straightforward, as you can use server side variables in client code, or call a server side OCaml functions from client code.
 - *Web and mobile multi-platform apps*: Android and iOS apps are generated from the exact same code as the Web app, and run in a webview.
 To see some examples of mobile or Web apps written with Ocsigen, have a look at the [Be Sport social network](https://www.dailymotion.com/video/x82alm8) (available in [Google Play Store](https://play.google.com/store/apps/details?id=com.besport.www.mobile) and [Apple app store](https://apps.apple.com/fr/app/be-sport/id1104216922)), or [Ocsigen Start's demo app](https://ocsigen-1.inria.fr/ocsigen-start/demo/) (available on [Google Play store](https://play.google.com/store/apps/details?id=com.osdemo.mobile)).
 
@@ -18,20 +18,20 @@ Ocsigen consists of several quite independent projects, all released as open sou
 
 - `Lwt`, a general purpose concurrent programming library for OCaml,
 - `TyXML` for generating typed XML,
-- the `Js_of_ocaml` compiler (from Ocaml bytecode to JavaScript),
+- the `Js_of_ocaml` compiler (from OCaml bytecode to JavaScript), and its sibling Wasm\_of\_ocaml (from OCaml bytecode to WebAssembly),
 - `Eliom`, the multi-tier framework for client-server Web and mobile apps,
 - `Ocsigen Server`, a full-featured Web server,
 - `Ocsigen Toolkit`, a client-server widget library written for Eliom and Js\_of\_ocaml,
 - `Ocsigen Start`, an application template with many code examples, to be used as a basis for your apps, or to learn.
 The [installation is described here](https://ocsigen.org/install).
 
-Ocsigen originates from a research project by the CNRS, Université de Paris and Inria. It innovates in many aspects, and you will have to learn several new programming techniques to become autonomous. Depending on your level and goals, we suggest to continue by reading some of the following chapters:
+Ocsigen originates from a research project by the CNRS, Université Paris Cité and Inria. It innovates in many aspects, and you will have to learn several new programming techniques to become autonomous. Depending on your level and goals, we suggest to continue by reading some of the following chapters:
 
 - Chapter [Client-server application programming guide](./basics.md) can be used as your training plan. It provides a wide overview of each main concept, with links to more detailed documentation.
 - If you want to start with a server-side only Web site, read [Server-side website programming guide](./basics-server.md) instead.
-- Then, a good starting point is this [Ocsigen Start tutorial](./start.md), if you plan to build a client-server Web (and/or mobile) app. It will help you to build your first app very quickly, with many code samples to study.
-- If you are fluent in OCaml and want a quick introduction to client-server Web programming with Eliom, read tutorial [Eliom apps basics: writing client server widgets](./tutowidgets.md). It illustrates the client-server syntax with an example, and is a good starting point for understanding Eliom's client-server features.
-- If you want a full step-by-step tutorial on how to write a client-server Web application, read tutorial [Client-server application](./application.md). It describes step by step how to write a client/server [collaborative drawing application](https://ocsigen.org/graffiti/). You will learn, from the very beginning, how to:
+- Then, a good starting point is this Ocsigen Start tutorial, [Your first app in 5 minutes](./start.md), if you plan to build a client-server Web (and/or mobile) app. It will help you to build your first app very quickly, with many code samples to study.
+- If you are fluent in OCaml and want a quick introduction to client-server Web programming with Eliom, read tutorial [Mini-tutorial: client-server widgets](./tutowidgets.md). It illustrates the client-server syntax with an example, and is a good starting point for understanding Eliom's client-server features.
+- If you want a full step-by-step tutorial on how to write a client-server Web application, read tutorial [Writing a client/server Eliom application](./application.md). It describes step by step how to write a client/server [collaborative drawing application](https://ocsigen.org/graffiti/). You will learn, from the very beginning, how to:
 
   - Create new *services*
   - Output *valid HTML*
@@ -41,7 +41,7 @@ Ocsigen originates from a research project by the CNRS, Université de Paris and
   - *Communicate* with the server, in both directions
   - Create services with *non-HTML output*
 - If you want to build mobile applications, read tutorial [Mobile applications with Ocsigen](./mobile.md). It describes how to build a mobile app (e.g., for Android) with the same codebase as for your Web application.
-- If you want to write a more traditional Web site, with pages, forms, and sessions, read tutorial [Service based Web programming](./interaction.md). It is devoted to server side programming. It shows how to create a new Web site with several pages and user connections. You will learn how to:
+- If you want to write a more traditional Web site, with pages, forms, and sessions, read tutorial [Implementing Web Interaction Using Eliom](./interaction.md). It is devoted to server side programming. It shows how to create a new Web site with several pages and user connections. You will learn how to:
 
   - Create a *link* towards another service
   - Create *forms*
@@ -237,13 +237,13 @@ Services can return a typed HTML page as in the example above, but also any othe
 | `Html` | Services returning typed HTML pages |
 | `Html_text` | Services returning untyped HTML pages as strings |
 | `App` | Apply this functor to generate registration functions for services belonging to an Eliom client/server application. These services also return typed HTML pages, but Eliom will automatically add the client-side program as a JS file, and all the data needed (values of all injections, etc.) |
-| `Flow` | Services returning portions of HTML pages. |
+| `Flow5` | Services returning portions of HTML pages. |
 | `Action` | Services performing actions (server side effects) with or without reloading the page (e.g. login, logout, payment, modification of user information...) |
-| `Files` | Serve files from the server hard drive |
+| `File` | Serve files from the server hard drive |
 | `Ocaml` | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for server functions \-- see below) |
 | `String` | Services returning any OCaml string (array of byte) |
 | `Redirection` | Services returning an HTTP redirection to another service |
-| `Any` | To be used to make the service chose what it sends. Call function `send` from the corresponding module to choose the output. |
+| `Any` | To be used to make the service choose what it sends. Call function `send` from the corresponding module to choose the output. |
 | `Customize` | Apply this functor to define your own registration module |
 
 ### Parameters
@@ -267,7 +267,7 @@ Eliom.Parameter.(set string "s")
    (* /path?s=toto&s=titi&s=bobo *)
 
 Eliom.Parameter.(list "l" (int "i"))
-   (* /path?l[0]=11&l[1]=2&l[2]=42 *)
+   (* /path?l.i[0]=11&l.i[1]=2&l.i[2]=42 *)
 
 Eliom.Parameter.(suffix (int "year" ** int "month"))
    (* /path/2012/09 *)
@@ -308,7 +308,7 @@ Use `Eliom.Service.extern` to create links or forms towards external Web sites a
 
 Use service `(Eliom.Service.static_dir ())` to create links towards static files (see example below for images).
 
-Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page and restart the client-side program.
+Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page without stopping the client-side program, or `Eliom.Client.exit_to ~service:Eliom.Service.reload_action () ()` to load it again from scratch and restart the client-side program.
 
 `Full documentation about services`, [a tutorial about traditional service based Web programming](./interaction.md), API documentation of modules `Eliom.Service` and `Eliom.Registration`.
 
@@ -331,7 +331,7 @@ In this section, we will show how to compile and run a *server-side only* Web si
 
 This section shows how to build your own executable, with Ocsigen Server linked in as a library, without a configuration file.
 
-Run the following commands:
+Run the following commands in a directory other than the one of the `mysite` project created above (`dune init` would add files to it):
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -347,7 +347,7 @@ mkdir -p local/var/run
 ```
 Add libraries `ocsipersist-sqlite`, `eliom.server` and `ocsigenserver.ext.staticmod` to the `libraries` field of file `bin/dune`.
 
-Copy the definition and registration of service `myservice` at the beginning of file `bin/main.ml`, and replace the call to `Ocsigen.Server.start` by the following lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
+Replace the content of file `bin/main.ml` by the definition and registration of service `myservice`, followed by these lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
 
 ```ocaml
 let () =
@@ -371,7 +371,7 @@ Open URL `http://localhost:8080/foo?myparam=Hello&i=27` with your browser.
 
 ### Load your site with the `ocsigenserver` command
 
-Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file.
+Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file. Again, start from a new directory:
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -437,16 +437,16 @@ Eliom.Content.Html.D.a ~service:other_service [txt "Other"] ("hello", Some 4)
 ```
 Modules `Eliom.Content.Html.F` and `D` define the form's elements with the usual typed interface from TyXML. Use this for example if you have a client side program and want to manipulate the form's content from client side functions (for example do a server function call with the form's elements' content).
 
-In contrast, modules `Eliom.Content.Html.F.Form` and `D.Form` define a typed interface for form elements. Use this for links (see above), or if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. See more information in the [server-side programming manual](./basics-server.md).
+In contrast, modules `Eliom.Content.Html.F.Form` and `D.Form` define a typed interface for form elements. Use this if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. See more information in the [server-side programming manual](./basics-server.md).
 
 ## Js\_of\_ocaml
 
-*Js\_of\_ocaml* is a compiler of OCaml bytecode to JavaScript, allowing to run Ocaml programs in a Web browser. Its key features are the following:
+*Js\_of\_ocaml* is a compiler of OCaml bytecode to JavaScript, allowing to run OCaml programs in a Web browser. Its key features are the following:
 
 - The whole language, and most of the standard library are supported.
 - You can use a standard installation of OCaml to compile your programs. In particular, you do not have to recompile a library to use it with Js\_of\_ocaml.
 - It comes with a library to interface with the browser API.
-**WebAssembly:** OCaml programs can also be compiled to WebAssembly using *wasm\_of\_ocaml*. Eliom provides automatic browser detection: if WebAssembly is supported, the WASM version is loaded, otherwise it falls back to JavaScript.
+**WebAssembly:** OCaml programs can also be compiled to WebAssembly using *wasm\_of\_ocaml*. Eliom can detect the browser: if WebAssembly is supported, the WASM version is loaded, otherwise it falls back to JavaScript. This detection is disabled by default. When the client is also compiled to WebAssembly, enable it with `Eliom.Config.set_enable_wasm true` or with `<wasm enabled="true"/>` in the configuration file (the templates do).
 
 Interaction with Javascript can be done:
 
@@ -514,7 +514,7 @@ val fsth3 :
 
 ### DOM nodes and TyXML/Eliom.Content nodes
 
-Functions [`Eliom.Content.Html.To_dom.of_element`, `Eliom.Content.Html.To_dom.of_div`, etc.](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml-tyxml/Js_of_ocaml_tyxml/Tyxml_cast_sigs/module-type-OF/index.html) help to convert TyXML/Eliom.Content nodes into the DOM/js\_of\_ocaml counterparts.
+Functions `Eliom.Content.Html.To_dom.of_element`, `Eliom.Content.Html.To_dom.of_div`, etc. (module [`Eliom.Content.Html.To_dom`](https://ocsigen.org/eliom/latest/eliom.client/Eliom/Content/Html/To_dom/index.html)) help to convert TyXML/Eliom.Content nodes into the DOM/js\_of\_ocaml counterparts.
 
 Module `Eliom.Content.Html.Manip` allows direct manipulation of TyXML nodes without conversion (only for D nodes) (see for example `Eliom.Content.Html.Manip.appendChild`, `Eliom.Content.Html.Manip.removeSelf` `Eliom.Content.Html.Manip.Class.add`).
 
@@ -572,7 +572,7 @@ If such section is reached while generating a page on server side, the client-si
 
 If such section is reached while generating a page on client side, the client-side code will be executed immediately
 
-If such section is reached during module initialization on the server (global client section), it will be executed on client side everytime a new client side program is launched.
+If such section is reached during module initialization on the server (global client section), it will be executed on client side every time a new client side program is launched.
 
 The tutorial [Client-Server Widgets](./tutowidgets.md) shows how client values can be manipulated on server side.
 
@@ -613,7 +613,7 @@ Warning: type annotations are mandatory here so that the ppx can automatically i
 type%shared t = A | B
 [@@deriving json]
 ```
-[More documentation about the JSON deriver](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx-deriving.html).
+`More documentation about the JSON deriver`.
 
 ### How it works
 
@@ -738,7 +738,7 @@ let* () = Eliom.Reference.set count_ref (count + 1) in
 ```
 With function `Eliom.Reference.eref_from_fun`, you can create Eliom references without initial value. The initial value is computed for the session the first time you use it.
 
-An Eliom reference can be persistant (value saved on hard drive) or volatile (in memory).
+An Eliom reference can be persistent (value saved on hard drive) or volatile (in memory).
 
 ### Scopes
 
@@ -785,7 +785,7 @@ Lwt.async (fun () ->
 
 Ocsigen Toolkit defines several widgets that can be generated either on server or client sides. Have a look at [Ocsigen Start's demo app](https://ocsigen-1.inria.fr/ocsigen-start/demo/) (or the [corresponding Android app](https://play.google.com/store/apps/details?id=com.osdemo.mobile)) to see them in action: carousel, drawer menu, date or time picker, color picker, pull to refresh feature for mobile apps, etc.
 
-For example module `Ot.Spinner` implements a widgets that you can use to display a spinner (or fake elements) when some parts of your page take time to appear. It can be used in shared sections and gives you precise control of the delays and the feeling of responsiveness of your app.
+For example module `Ot.Spinner` implements a widget that you can use to display a spinner (or fake elements) when some parts of your page take time to appear. It can be used in shared sections and gives you precise control of the delays and the feeling of responsiveness of your app.
 
 ## Ocsigen Start
 
@@ -825,7 +825,7 @@ If you want to be notified when there is a new message in a chat room, call func
 
 If you want to send a message in a chat room, call function `Notif.notify` (server side) with the chat room id and the message as parameters.
 
-On client side, `~%(Notif.client_ev ())` is a React event of type `(key, notif) React.E.t`. Use it to receive the messages.
+On client side, `~%(Notif.client_ev ())` is a React event of type `(key * notification) React.E.t`. Use it to receive the messages.
 
 Have a look at a [running example](https://ocsigen-1.inria.fr/ocsigen-start/demo/demo-notif) in Ocsigen Start's demo ([source](https://github.com/ocsigen/os_template/blob/master/lib/demo_notif.eliom)).
 
@@ -839,19 +839,23 @@ Eliom has other communication modules:
 
 [Ocsigen i18n](https://github.com/ocsigen/ocsigen-i18n) is an internationalisation library for your OCaml programs.
 
-Create a .tsv file with, on each line, a key and the text in several languages:
+Create a .tsv file with, on each line, a key and the text in several languages, separated by tab characters:
 
 ```
-welcome_message Welcome everybody!        Bienvenue à tous !      Benvenuti a tutti !
+welcome_message	Welcome everybody!	Bienvenue à tous !	Benvenuti a tutti !
 ```
-and Ocsigen i18n will automatically generate functions like this one:
+and the `ocsigen-i18n` command (`ocsigen-i18n --eliom --languages en,fr,it < myapp_i18n.tsv > myapp_i18n.eliom`) will automatically generate functions like this one:
 
 ```ocaml
-let%shared welcome_message ?(lang = get_language ()) () () =
-  match lang with
-  | En -> [txt "Welcome everybody!"]
-  | Fr -> [txt "Bienvenue à tous !"]
-  | It -> [txt "Benvenuti a tutti !"]
+[%%shared
+module Tr = struct
+  let welcome_message ?(lang = get_language ()) () () =
+    match lang with
+    | En -> [txt "Welcome everybody!"]
+    | Fr -> [txt "Bienvenue à tous !"]
+    | It -> [txt "Benvenuti a tutti !"]
+  ...
+end]
 ```
 Ocsigen i18n also defines a syntax extension to use these functions:
 
@@ -863,7 +867,7 @@ Ocsigen i18n offers many other features:
 - Text can be inserted as a TyXML node (as in the example above) or as a string (ex: `[%i18n S.welcome_message]`),
 - Text can be parametrizable, or contain holes (ex: `[%i18n welcome ~capitalize:true ~name:"William"]`)
 - .tsv file can be split into several modules
-Have a look at the [README file](https://github.com/ocsigen/ocsigen-i18n) to see the full documentation, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
+Have a look at [its documentation](https://ocsigen.org/ocsigen-i18n/latest/) to see all its features, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
 
 ## Reactive programming
 
@@ -878,7 +882,7 @@ Function `React.S.create` creates a signal and a function to change its value:
 ```ocaml
 let%client mysignal, set_mysignal = React.S.create 0
 ```
-Functions like `React.S.map` or `React.S.l2` create new signals from one (resp. two) input signals. They are updated automatically when their input signals change. For example, we can can define the same value as a string signal and as TyXML node signal:
+Functions like `React.S.map` or `React.S.l2` create new signals from one (resp. two) input signals. They are updated automatically when their input signals change. For example, we can define the same value as a string signal and as TyXML node signal:
 
 ```ocaml
 let%client s_string = React.S.map string_of_int mysignal
@@ -901,7 +905,7 @@ Module `Eliom.Content.Html.R` also defines all TyXML nodes, which take reactive 
 
 For example `Eliom.Content.Html.R.txt` takes a value of type `string React.S.t` as parameter (string signal).
 
-Instead of taking a list signal as parameter, functions like `div` or `p` of module `Eliom.Content.Html.R` take a parameter of type [Eliom.Content.Html.F.elt ReactiveData.RList.t](https://github.com/ocsigen/reactiveData). This enables incremental update of the content (usually, appending an element at the end of the list, without having to redraw the whole list). See an example with `ReactiveData` in [this tutorial](./tutoreact.md).
+Instead of taking a list signal as parameter, functions like `div` or `p` of module `Eliom.Content.Html.R` take a parameter of type `Eliom.Content.Html.F.elt ReactiveData.RList.t` (see module [`ReactiveData.RList`](https://ocsigen.org/reactiveData/latest/ReactiveData/RList/index.html)). This enables incremental update of the content (usually, appending an element at the end of the list, without having to redraw the whole list). See an example with `ReactiveData` in [this tutorial](./tutoreact.md).
 
 Node attributes can also be reactive. For example if `s` has type `string list React.S.t`, you can write `Eliom.Content.Html.F.div ~a:[R.a_class s] []`.
 
@@ -1078,7 +1082,7 @@ The following configuration file corresponds to the program above:
 
 ## Eliom: Services
 
- The following code shows how to create a service that answers for requests at URL `http://.../aaa/bbb`, by invoking an Ocaml function `f` of type:
+ The following code shows how to create a service that answers for requests at URL `http://.../aaa/bbb`, by invoking an OCaml function `f` of type:
 
 ```ocaml
 
@@ -1115,7 +1119,7 @@ In this section, we will show how to compile and run a *server-side only* Web si
 
 This section shows how to build your own executable, with Ocsigen Server linked in as a library, without a configuration file.
 
-Run the following commands:
+Run the following commands in a directory other than the one of the `mysite` project created above (`dune init` would add files to it):
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -1131,7 +1135,7 @@ mkdir -p local/var/run
 ```
 Add libraries `ocsipersist-sqlite`, `eliom.server` and `ocsigenserver.ext.staticmod` to the `libraries` field of file `bin/dune`.
 
-Copy the definition and registration of service `myservice` at the beginning of file `bin/main.ml`, and replace the call to `Ocsigen.Server.start` by the following lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
+Replace the content of file `bin/main.ml` by the definition and registration of service `myservice`, followed by these lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
 
 ```ocaml
 let () =
@@ -1155,7 +1159,7 @@ Open URL `http://localhost:8080/aaa/bbb` with your browser.
 
 ### Load your site with the `ocsigenserver` command
 
-Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file.
+Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file. Again, start from a new directory:
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -1287,13 +1291,13 @@ Services can return a typed HTML page as in the example above, but also any othe
 | `Html` | Services returning typed HTML pages |
 | `Html_text` | Services returning untyped HTML pages as strings |
 | `App` | Apply this functor to generate registration functions for services belonging to an Eliom client/server application. These services also return typed HTML pages, but Eliom will automatically add the client-side program as a JS file, and all the data needed (values of all injections, etc.) |
-| `Flow` | Services returning portions of HTML pages. |
+| `Flow5` | Services returning portions of HTML pages. |
 | `Action` | Services performing actions (server side effects) with or without reloading the page (e.g. login, logout, payment, modification of user information...) |
-| `Files` | Serve files from the server hard drive |
-| `Ocaml` | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for server functions \-- see below) |
+| `File` | Serve files from the server hard drive |
+| `Ocaml` | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for the remote procedure calls of client-server apps) |
 | `String` | Services returning any OCaml string (array of byte) |
 | `Redirection` | Services returning an HTTP redirection to another service |
-| `Any` | To be used to make the service chose what it sends. Call function `send` from the corresponding module to choose the output. |
+| `Any` | To be used to make the service choose what it sends. Call function `send` from the corresponding module to choose the output. |
 | `Customize` | Apply this functor to define your own registration module |
 
 ## Eliom: Typing page parameters
@@ -1344,7 +1348,7 @@ Eliom.Parameter.(set string "s")
    (* /path?s=toto&s=titi&s=bobo *)
 
 Eliom.Parameter.(list "l" (int "i"))
-   (* /path?l[0]=11&l[1]=2&l[2]=42 *)
+   (* /path?l.i[0]=11&l.i[1]=2&l.i[2]=42 *)
 
 Eliom.Parameter.(suffix (int "year" ** int "month"))
    (* /path/2012/09 *)
@@ -1369,7 +1373,7 @@ The detailed explanation of services can be found in `Eliom's manual`. Here is a
 
 ### Pathless services
 
-Pathless services are not identified by the path in the URL, but by a name given as parameter, regardless of the path. Use this to make a functionality available from all pages (for example: log-in or log-out actions, add something in a shopping basket ...). The name can be specified manually using the `~name` optional parameter, otherwise, a random name is generated automatically. This is also used to implement server functions (see below). If you are programming a client-server Eliom app, you will often prefer remote procedure calls (\`let%rpc\`).
+Pathless services are not identified by the path in the URL, but by a name given as parameter, regardless of the path. Use this to make a functionality available from all pages (for example: log-in or log-out actions, add something in a shopping basket ...). The name can be specified manually using the `~name` optional parameter, otherwise, a random name is generated automatically. If you are programming a client-server Eliom app, you will often prefer remote procedure calls (`let%rpc`), which are implemented with pathless services.
 
 ```ocaml
 let pathless_service =
@@ -1395,7 +1399,7 @@ Use `Eliom.Service.extern` to create links or forms towards external Web sites a
 
 Use service `(Eliom.Service.static_dir ())` to create links towards static files (see example below for images).
 
-Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page and restart the client-side program.
+Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page without stopping the client-side program, or `Eliom.Client.exit_to ~service:Eliom.Service.reload_action () ()` to load it again from scratch and restart the client-side program.
 
 `Full documentation about services`, [a tutorial about traditional service based Web programming](./interaction.md), API documentation of modules `Eliom.Service` and `Eliom.Registration`.
 
@@ -1420,7 +1424,7 @@ Eliom.Content.Html.F.a ~service:other_service [txt "Other"] ("hello", Some 4)
 ```
 Module `Eliom.Content.Html.F` defines the form's elements with the usual typed interface from TyXML. Use this for example if you have a client side program and want to manipulate the form's content from client side functions (for example do a server function call with the form's elements' content).
 
-In contrast, module `Eliom.Content.Html.F.Form` defines a typed interface for form elements. Use this for links (see above), or if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. For example, with the following service, which takes two POST parameters:
+In contrast, module `Eliom.Content.Html.F.Form` defines a typed interface for form elements. Use this if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. For example, with the following service, which takes two POST parameters:
 
 ```ocaml
 let connection_service =
@@ -1462,7 +1466,7 @@ Session data is saved on server side in *Eliom references*.
 The following Eliom reference will count the number of visits of a user on a page:
 
 ```ocaml
-let%server count_ref =
+let count_ref =
   Eliom.Reference.eref
     ~scope:Eliom.Common.default_session_scope
     0 (* default value for everyone *)
@@ -1476,7 +1480,7 @@ let* () = Eliom.Reference.set count_ref (count + 1) in
 ```
 With function `Eliom.Reference.eref_from_fun`, you can create Eliom references without initial value. The initial value is computed for the session the first time you use it.
 
-An Eliom reference can be persistant (value saved on hard drive) or volatile (in memory).
+An Eliom reference can be persistent (value saved on hard drive) or volatile (in memory).
 
 ### Scopes
 
@@ -1524,35 +1528,41 @@ With Eliom, you just need to create new temporary services especially for one us
 
 To implement temporary services, we usually use pathless or attached services (see above). To avoid a memory leak, you can make them temporary using optional parameters of the service creation function (`?max_use` or `?timeout`).
 
+When such a service gives access to the data of one user, register it in the scope of the session, with `~scope:Eliom.Common.default_session_scope`: with the default scope (the whole site), anyone who knows its URL can use it.
+
 ## Internationalisation
 
 [Ocsigen i18n](https://github.com/ocsigen/ocsigen-i18n) is an internationalisation library for your OCaml programs.
 
-Create a .tsv file with, on each line, a key and the text in several languages:
+Create a .tsv file with, on each line, a key and the text in several languages, separated by tab characters:
 
 ```
-welcome_message Welcome everybody!        Bienvenue à tous !      Benvenuti a tutti !
+welcome_message	Welcome everybody!	Bienvenue à tous !	Benvenuti a tutti !
 ```
-and Ocsigen i18n will automatically generate functions like this one:
+and the `ocsigen-i18n` command (`ocsigen-i18n --languages en,fr,it < mysite_i18n.tsv > mysite_i18n.ml`) will automatically generate functions like this one:
 
 ```ocaml
-let%shared welcome_message ?(lang = get_language ()) () () =
-  match lang with
-  | En -> [txt "Welcome everybody!"]
-  | Fr -> [txt "Bienvenue à tous !"]
-  | It -> [txt "Benvenuti a tutti !"]
+module Tr = struct
+  let welcome_message ?(lang = get_language ()) () () =
+    match lang with
+    | En -> "Welcome everybody!"
+    | Fr -> "Bienvenue à tous !"
+    | It -> "Benvenuti a tutti !"
+end
 ```
 Ocsigen i18n also defines a syntax extension to use these functions:
 
 ```ocaml
-  Eliom.Content.Html.F.h1 [%i18n welcome_message]
+  Eliom.Content.Html.F.(h1 [txt [%i18n welcome_message]])
 ```
+The generated `get_language` reads a global reference, shared by all the users of the site: give the language of the current user as argument `~lang` (`[%i18n welcome_message ~lang]`).
+
 Ocsigen i18n offers many other features:
 
-- Text can be inserted as a TyXML node (as in the example above) or as a string (ex: `[%i18n S.welcome_message]`),
+- With option `--eliom`, it generates HTML nodes for client-server Eliom apps (see the [client-server programming guide](./basics.md)),
 - Text can be parametrizable, or contain holes (ex: `[%i18n welcome ~capitalize:true ~name:"William"]`)
 - .tsv file can be split into several modules
-Have a look at the [README file](https://github.com/ocsigen/ocsigen-i18n) to see the full documentation, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
+Have a look at [its documentation](https://ocsigen.org/ocsigen-i18n/latest/) to see all its features, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
 
 ## Ocsigen Server
 
@@ -1762,7 +1772,7 @@ In both cases, the two extensions Staticmod and Eliom are called successively:
 
 There are several ways to create pages for Eliom. You can generate pages as strings (as in other web frameworks). However, it is preferable to generate HTML in a way that provides compile-time HTML correctness guarantees. This tutorial achieves this by using the module `Eliom.Content.Html.D`, which is implemented using the `TyXML` library. The module defines a construction function for each HTML tag.
 
-*Note that it is also possible to use the usual HTML syntax directly in OCaml, cf. [the TyXML syntax extension](https://ocsigen.org/tyxml/latest/tyxml/ppx.html).*
+*Note that it is also possible to use the usual HTML syntax directly in OCaml, cf. `the TyXML syntax extension`.*
 
 The TyXML library (and thus `Eliom.Content.Html.D`) is very strict and compels you to respect HTML standard (with some limitations). For example if you write:
 
@@ -1868,7 +1878,7 @@ where `typ` is the type of an expression `expr` on the client. Note, that such a
 
 **Concept: Js\_of\_ocaml**
 
-The client-side parts of the program are compiled to JavaScript by `js_of_ocaml`. (Technically, `js_of_ocaml` compiles OCaml bytecode to JavaScript.) It is easy [to bind JavaScript libraries](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/javascript-interop.html) so that OCaml programs can call JavaScript functions. In the example, we are using the `Js_of_ocaml.Dom_html` module, which is a binding that allows the manipulation of an HTML page.
+The client-side parts of the program are compiled to JavaScript by `js_of_ocaml`. (Technically, `js_of_ocaml` compiles OCaml bytecode to JavaScript.) It is easy `to bind JavaScript libraries` so that OCaml programs can call JavaScript functions. In the example, we are using the `Js_of_ocaml.Dom_html` module, which is a binding that allows the manipulation of an HTML page.
 
 Js\_of\_ocaml is using a syntax extension to call JavaScript methods:
 
@@ -1876,7 +1886,7 @@ Js\_of\_ocaml is using a syntax extension to call JavaScript methods:
 - `obj##.m` to get a property,
 - `obj##.m := e` to set a property, and
 - `new%js constr a b c` to call a JavaScript constructor.
-More information can be found in the Js\_of\_ocaml manual, on [the syntax extension page](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx.html).
+More information can be found in the Js\_of\_ocaml manual, on `the syntax extension page`.
 
 ### Accessing server side variables on client side code
 
@@ -2148,7 +2158,7 @@ type%shared messages =
     ((int * int * int) * int * (int * int) * (int * int))
     [@@deriving json]
 ```
-We annotate the type declaration with `[@@deriving json]` to allow type-safe deserialization of this type. Eliom forces you to use this in order to avoid server crashes if a client sends corrupted data. This annotation is provided by the [JSON deriver of Js\_of\_ocaml](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx-deriving.html), which the project created by Eliom distillery already uses. You need to do that for each type of data sent by the client to the server. This annotation can only be added on types containing exclusively basic types, or other types annotated with `[@@deriving json]`.
+We annotate the type declaration with `[@@deriving json]` to allow type-safe deserialization of this type. Eliom forces you to use this in order to avoid server crashes if a client sends corrupted data. This annotation is provided by the `JSON deriver of Js_of_ocaml`, which the project created by Eliom distillery already uses. You need to do that for each type of data sent by the client to the server. This annotation can only be added on types containing exclusively basic types, or other types annotated with `[@@deriving json]`.
 
 *Note:* the current version of this deriver generates code that triggers warning 39 (unused `rec` flag), which dune turns into an error in its default (development) profile. Until this is fixed, add this line to the `dune` file at the root of the project:
 
@@ -2165,7 +2175,7 @@ To write draw commands into the bus, we just replace the function `line` in `ini
 ```ocaml
 let line ev =
   let v = compute_line ev in
-  let _ = Eliom.Bus.write ~%bus v in
+  Lwt.async (fun () -> Eliom.Bus.write ~%bus v);
   draw ctx v;
   Lwt.return ()
 in
@@ -2212,7 +2222,7 @@ Then regenerate the rules:
 ```shell
 $ dune runtest --auto-promote
 ```
-This command shows the changes in the generated rules as a failure, and writes them to `app/dune`: running it again succeeds.
+This command shows the changes in the generated rules as a failure, and writes them to `app/dune`: running it again succeeds. Also add `ocsigen-toolkit` to the `depends` field of the package in `dune-project`.
 
 To create the widget, we replace `page` by :
 
@@ -2355,7 +2365,7 @@ Cairo is used on the server only. Add it to the `--server-libraries` option of `
    --server-libraries
    ocsipersist-sqlite,cairo2
 ```
-and regenerate the rules with `dune runtest --auto-promote`.
+and regenerate the rules with `dune runtest --auto-promote`. Also add `cairo2` to the `depends` field of the package in `dune-project`.
 
 The `draw_server` function below is the equivalent of the `draw` function on the server side and the `image_string` function outputs the PNG image in a string.
 
@@ -2411,7 +2421,7 @@ There are also several other output modules, for example:
 - `Eliom.Registration.Redirection` to create a redirection towards another page
 - `Eliom.Registration.Any` to create services that decide late what they want to send
 - `Eliom.Registration.Ocaml` to send any OCaml data to be used in a client side program
-- `Eliom.Registration.Action` to create service with no output (the handler function just performs a side effect on the server) and reload the current page (or not). We will see an example of actions in the next chapter.
+- `Eliom.Registration.Action` to create service with no output (the handler function just performs a side effect on the server) and reload the current page (or not). We will see an example of actions in the [Implementing Web Interaction Using Eliom](./interaction.md) tutorial.
 
 We now want to load the initial image once the canvas is created. Add the following lines just after the creation of the canvas context in `init_client`:
 
@@ -2430,7 +2440,7 @@ As we are now using `Eliom.Content.Html.D` in both client and server sections, w
 ```ocaml
 open%shared Eliom.Content.Html.D
 ```
-Finally, we can add a new canvas where we would draw a visualisation of the current size of the brush. The complete code of this application can be found [here](https://github.com/ocsigen/graffiti/tree/master/simple).
+The complete code of this application can be found [here](https://github.com/ocsigen/graffiti/tree/master/simple).
 
 If you run the application with the `ocsigenserver` command and `graffiti.conf`, you do not need to change the configuration file: the server loads Ocsigen Toolkit and Cairo automatically, as dependencies of the library `graffiti`.
 
@@ -2440,8 +2450,9 @@ The first version of the program is now complete.
 
 - Add a button that allows download the current image, and saving it to the hard disk (reuse the service `imageservice`).
 - Add a button with a color picker to select a color from the drawing. Pressing the button changes the mouse cursor, and disables current mouse events until the next mouse click event on the document. Then the color palette changes to the color of the pixel clicked. (Use the function `Dom_html.pixel_get`).
+- Add a small canvas showing the current size of the brush.
 
-If you want to continue learning client-server programming with Eliom and build your first application, we suggest to read [the tutorial about Ocsigen Start](./start.md).
+The [second part of this tutorial](./misc.md) turns Graffiti into a multi-user application, with traditional Web interaction (connection, sessions). To build your own application, start from [Ocsigen Start](./start.md) if you have not done it yet.
 
 
 ---
@@ -2464,7 +2475,7 @@ We choose a very simple widget, that could be the base for example for implement
 
 The following code defines a client-server Web application with only one service, registered at URL `/` (the root of the website).
 
-The code also defines a client-side application (`let%client` or section `[%%client ... ]`) that appends a client-side generated widget to the page. Section `[%%shared ... ]` is compiled on both the server and the client-side programs. Inside such a section, you can write `let%server` or `let%client` to override `[%%shared ... ]` and define a server-only or client-only value (similarly for `[%%server ... ]` and `[%%client ... ]`).
+The code also defines a client-side application (`let%client` or section `[%%client ... ]`) that appends a client-side generated widget to the page. Section `[%%shared ... ]` is compiled on both the server and the client-side programs. Sections and `let%server`, `let%client` or `let%shared` are only allowed at toplevel: they cannot be nested in a section (or in a module). To define a server-only or client-only value, close the section first.
 
 ```ocaml
 
@@ -2515,7 +2526,7 @@ Replace the content of file `app/ex.eliom` by the code above. Download the [CSS 
 This section gives very quick explanations on the rest of the program. For more detailed explanations, see the tutorial for the graffiti app or the manual of each of the projects.
 
 - The client side program is sent with the first page belonging to the application (registered through module `Ex_app`).
-- The `##` is used to call a JS method from OCaml and `##.` to access a JS object field (See [Js\_of\_ocaml's documentation](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx.html)).
+- The `##` is used to call a JS method from OCaml and `##.` to access a JS object field (See `Js_of_ocaml's documentation`).
 - If there are several services in your application, the client-side program will be sent only with the first page, and will not stop if you go to another page of the application.
 - `Eliom.Client.onload f` calls `f` once the page is in place. The client-side program may start before the page is completely loaded, so this is how it can modify the page safely.
 - `Lwt` is the concurrent library used to program threads on both client and server sides. A function that waits for something (an event, a network answer, ...) returns a *promise*, of type `'a Lwt.t`, without blocking the rest of the program. `Lwt.return` enables creating an already-fulfilled promise.
@@ -2772,7 +2783,7 @@ Eliom also offers a rich session mechanism, with *scopes* (see `Eliom's manual`)
 
 # How to register session data?
 
-It is very easy to register session data using *Eliom references*. Just create an Eliom reference of *scope* session and its value will be different for each session (one session \= one browser process).
+It is very easy to register session data using *Eliom references*. Just create an Eliom reference of *scope* session and its value will be different for each session (usually, one session \= one browser, as sessions are implemented with cookies).
 
 But most of the time, what we want is to store data for one user, not for one browser instance. To do that, we group all the sessions for one user together, by creating a group of sessions. The name of the group may be for example the user id.
 
@@ -2791,7 +2802,7 @@ let open_session login password =
     Lwt.return ())
   else (* wrong password *) Lwt.return ()
 ```
-This sets the group of the *volatile data session*, which volatile Eliom references use. For persistent Eliom references, also call `Eliom.State.set_persistent_data_session_group`. If you use `Ocsigen Start`, its function `Os.Session.connect` does all this for you.
+This sets the group of the *volatile data session*, which volatile Eliom references use. For persistent Eliom references, also call `Eliom.State.set_persistent_data_session_group`, and for services registered with the group scope, `Eliom.State.set_service_session_group`. If you use `Ocsigen Start`, its function `Os.Session.connect` does all this for you.
 
 If you want to store user data, just create a global Eliom reference of scope group:
 
@@ -3078,7 +3089,7 @@ let%server cache : (int, string) Eliom.Cscache.t =
 
 Updating the interface when some data change is usually not straightforward. This is usually done by putting identifiers on elements to find them, and manually modifying page elements using low-level JS functions.
 
-A very elegant solution to simplify this consists in using Functional Reactive Programming (FRP). In reactive programming, you define relations between different pieces of data once, and each update automatically produces the recomputation of all the dependent data. In Ocsigen we use the module [React](https://erratique.ch/software/react) combined with [ReactiveData](https://github.com/ocsigen/reactiveData/), which extends `React` to deal with incremental updates in lists. Have a look at the documentation of the above modules if you are not familiar with FRP.
+A very elegant solution to simplify this consists in using Functional Reactive Programming (FRP). In reactive programming, you define relations between different pieces of data once, and each update automatically produces the recomputation of all the dependent data. In Ocsigen we use the module [React](https://erratique.ch/software/react) combined with [ReactiveData](https://ocsigen.org/reactiveData/latest/ReactiveData/index.html), which extends `React` to deal with incremental updates in lists. Have a look at the documentation of the above modules if you are not familiar with FRP.
 
 The module `Eliom.Shared` enables defining shared reactive signals server-side. In order to do that, we use *shared values*, values defined both server-side and client-side. The module `Eliom.Content.Html.R`, available on both sides, enables constructing HTML5 elements that get updated automatically based on the signals of `Eliom.Shared`. The modules `Eliom.Shared.React` and `Eliom.Shared.ReactiveData` implement interfaces very similar to `React` and `ReactiveData`, but operate on shared signals.
 
@@ -3093,7 +3104,7 @@ let%shared display_message id =
 ```
 This function is shared, and uses `let*` and the HTML functions on both sides: replace `open%server` by `open%shared` in the two lines at the beginning of the file.
 
-The function `display_messages` now creates a reactive list of message identifiers, and maps page content from this reactive value using module `Eliom.Shared.ReactiveData`. Note that `rmessage` is a tuple, the first element is the list, the second element is the update function.
+The function `display_messages` now creates a reactive list of message identifiers, and maps page content from this reactive value using module `Eliom.Shared.ReactiveData`. Note that `rmessages` is a pair: the first element is the reactive list, the second element is a handle, used to modify the list.
 
 ```ocaml
 let%server display_messages () =
@@ -3133,23 +3144,28 @@ let%client handle_notif_message_list rmessages (_, msgid) =
 ```
 We notify the server that we are listening on this piece of data by calling `Forum_notif.listen` (server-side). Notifications are received client-side through a `React` event `Forum_notif.client_ev ()`. We map this event to the function `handle_notif_message_list`, meaning that we will execute this function when this event happens.
 
+React keeps the events that depend on another one through weak references: if nothing else references the mapped event, it can be garbage collected, and the notifications stop. We attach it to the list with `Eliom.Lib.Dom_reference.retain`, so that it lives as long as the list:
+
 ```ocaml
 let%server display_messages () =
   Forum_notif.listen ();
   let* messages = Db.get_messages () in
   let rmessages = Eliom.Shared.ReactiveData.RList.create messages in
-  ignore [%client
-    (ignore
-       (React.E.map (handle_notif_message_list ~%rmessages)
-          ~%(Forum_notif.client_ev () : (unit * int) Eliom.Eliom_react.Down.t))
-     : unit)
-  ];
   let* content =
     Eliom.Shared.ReactiveData.RList.Lwt.map_p
       [%shared display_message ]
       (fst rmessages)
   in
-  Lwt.return (Eliom.Content.Html.R.ul content)
+  let ul = Eliom.Content.Html.R.ul content in
+  ignore [%client
+    (Eliom.Lib.Dom_reference.retain
+       (Eliom.Content.Html.To_dom.of_ul ~%ul)
+       ~keep:
+         (React.E.map (handle_notif_message_list ~%rmessages)
+            ~%(Forum_notif.client_ev () : (unit * int) Eliom.Eliom_react.Down.t))
+     : unit)
+  ];
+  Lwt.return ul
 ```
 When we add a message, we notify all the clients listening on this piece of data:
 
@@ -3184,12 +3200,10 @@ let%server forum_service =
             (Eliom.Parameter.(suffix (int "i"))))
     ()
 ```
-In the file `tutoreact_services.eliomi`, we define its signature, do not forget to put it in a server section:
+In the file `tutoreact_services.eliomi`, we declare it on the server side:
 
 ```ocaml
-[%%server.start]
-
-val forum_service
+val%server forum_service
   : ( int
     , unit
     , Eliom.Service.get
@@ -3210,10 +3224,10 @@ let%server forum_service_handler userid_o forumid () =
   let* content = Tutoreact_messages.display userid_o forumid in
   Tutoreact_container.page userid_o content
 ```
-In the file `tutoreact_handlers.eliomi`, we define its signature, in the server section:
+In the file `tutoreact_handlers.eliomi`, we declare it on the server side:
 
 ```ocaml
-val forum_service_handler
+val%server forum_service_handler
   :  Os.Types.User.id option
   -> int
   -> unit
@@ -3227,7 +3241,7 @@ In the file `tutoreact.eliom`, we register our handler to our new service in the
 ```
 Since we have a new parameter `forumid`, we need to take it into consideration in many places.
 
-In the file `tutoreact_messages.eliom`, the functions `display_messages` and `display` take it as a new parameter. Do not forget to also replace the latter in the call of `display_messages` in function `display`:
+In the file `tutoreact_messages.eliom`, the functions `display_messages` and `display` take it as a new parameter, and `display` passes it to `display_messages`:
 
 ```ocaml
 let%server display_messages forumid =
@@ -3403,7 +3417,7 @@ let%server display_messages forumid =
 ```
 We annotate the type of `forumid` in the call of the function `listen` to help the typing system.
 
-The function `handle_notif_message` now takes the reactive list `rmessage` from the cache, therefore we no longer need it as a parameter:
+The function `handle_notif_message_list` now takes the reactive list `rmessages` from the cache, therefore we no longer need it as a parameter:
 
 ```ocaml
 let%client handle_notif_message_list (forumid, msgid) =
@@ -3412,7 +3426,7 @@ let%client handle_notif_message_list (forumid, msgid) =
     Eliom.Shared.ReactiveData.RList.cons msgid (snd rmessages)
   with Not_found | Eliom.Cscache.Not_ready -> ()
 ```
-In the function `display_messages`, do not forget to remove the injection of `rmessage` in the call of `handle_notif_message_list` in the client section:
+In the function `display_messages`, do not forget to remove the injection of `rmessages` in the call of `handle_notif_message_list` in the client section:
 
 ```ocaml
 ...
@@ -3555,18 +3569,21 @@ let%server display_messages forumid =
   let* rmessages =
     Eliom.Cscache.find forumcache get_data_forum forumid
   in
-  ignore [%client
-    (ignore
-       (React.E.map handle_notif_message_list
-          ~%(Forum_notif.client_ev () : (int * int) Eliom.Eliom_react.Down.t))
-     : unit)
-  ];
   let* content =
     Eliom.Shared.ReactiveData.RList.Lwt.map_p
       [%shared display_message]
       (fst rmessages)
   in
-  Lwt.return (Eliom.Content.Html.R.ul content)
+  let ul = Eliom.Content.Html.R.ul content in
+  ignore [%client
+    (Eliom.Lib.Dom_reference.retain
+       (Eliom.Content.Html.To_dom.of_ul ~%ul)
+       ~keep:
+         (React.E.map handle_notif_message_list
+            ~%(Forum_notif.client_ev () : (int * int) Eliom.Eliom_react.Down.t))
+     : unit)
+  ];
+  Lwt.return ul
 
 let%server display userid_o forumid =
   let* messages = display_messages forumid in
@@ -3604,7 +3621,7 @@ We assume you have read at least the first section of the previous chapter, whic
 
 We will create a simple web site with one main page and a page for each user (assuming we have several users already created). Then we will add a login/connection form. We will also add a registration form, in order to learn how to create *dynamically* new services, and why it is very useful.
 
-The [full code](https://github.com/ocsigen/tuto/tree/master/tutos/9.0/manual/files/tutorial/chapter2) of the program can be downloaded.
+The [full code](https://github.com/ocsigen/tuto/tree/master/tutos/9.0/manual/files/tutorial/chapter2) of the program can be downloaded (up to the section [Wrapping the server handler](./#wrap), which it does not include).
 
 ## Services
 
@@ -3817,7 +3834,7 @@ Services using the POST HTTP method are created using the function `Eliom.Servic
 
 If the fallback has GET parameters, your service will have both GET and POST parameters. In that case, GET parameters will be in the URL and POST parameters will probably come from a form. In HTML, it is not possible to mix GET and POST parameters in the same form.
 
-See also [the cheat-sheet](./basics.md) for an comprehensive overview on the different types of services.
+See also [the cheat-sheet](./basics.md) for a comprehensive overview on the different types of services.
 
 **Concept: POST or GET?**
 
@@ -3971,14 +3988,14 @@ let connection_box () = Eliom.Content.Html.D.(
 ```
 **Concept: Eliom references and extended sessions**
 
-Session data is stored in what we call *Eliom references*. It is a type of reference whose value depend on the session the user belongs to.
+Session data is stored in what we call *Eliom references*. It is a type of reference whose value depends on the session the user belongs to.
 
 Eliom is making the notion of session much more powerful by adding other *scopes* for Eliom references. Instead of limiting the scope to a session (that is: one browser), it is also possible to create Eliom references with scope
 
 - "client-side process" (`~scope:Eliom.Common.default_process_scope`),
-- or "group of sessions" (see later) (`~scope:Eliom.Common.default_group_scope`),
+- or "group of sessions" (see [Session data](./how-to-register-session-data.md)) (`~scope:Eliom.Common.default_group_scope`),
 - or "current request" (`~scope:Eliom.Common.request_scope`) (for example to cache the data during the request, or for *actions* to give information to subsequent service \-- see below).
-Example: Say you want to implement a game, and make possible to have several instances of the game running in several tabs of the browser. Store the score on server side, as a "client side process" Eliom reference.
+Example: Say you want to implement a game, and make possible to have several instances of the game running in several tabs of the browser. Store the score on server side, as a "client side process" Eliom reference. This scope needs a client-side program (see [writing client-server widgets](./tutowidgets.md)): the pages of this tutorial, registered with `Eliom.Registration.Html`, have none.
 
 Example: Grouping all the sessions for one user in a group of session makes possible to share a shopping basket between several devices (your mobile phone and your laptop for example).
 
@@ -4176,7 +4193,7 @@ let account_form () = Eliom.Content.Html.D.(
           label [txt "password: "];
           Form.input ~input_type:`Password ~name:name2 Form.string;
           br ();
-          Form.input ~input_type:`Submit ~value:"Connect" Form.string
+          Form.input ~input_type:`Submit ~value:"Create account" Form.string
          ]]) ()
 )
 
@@ -4193,10 +4210,13 @@ let _ = Eliom.Content.Html.D.(
   Eliom.Registration.Action.register
     ~service:create_account_service
     (fun () (name, pwd) ->
-      users := (name, pwd)::!users;
+      if not (List.mem_assoc name !users)
+      then users := (name, pwd)::!users;
       Lwt.return ())
 )
 ```
+We do not create an account whose name is already taken: otherwise, anyone could replace the password of an existing user, and take over their account.
+
 Then add the link to this service in the connection box:
 
 ```ocaml
@@ -4218,9 +4238,9 @@ let connection_box () = Eliom.Content.Html.D.(
 ```
 **Concept: Attached coservice**
 
-Now we want to return to the main page after account creation. We are using an *attached coservice*, that is, a service that is identified by both the path in the URL and a special coservice number (or name). A form to such a service will change the path and send parameters together with the coservice identifier (added automatically in an hidden field).
+Now we want to return to the main page after account creation. We are using an *attached coservice*, that is, a service that is identified by both the path in the URL and a special coservice number (or name). A form to such a service will change the path and send parameters together with the coservice identifier (added automatically in a hidden field).
 
-In this particular case, We could have used a regular service, as we do not really need the coservice identifier, but in many cases, you may want to distinguish between several services registered at the same path (and with same parameters). That's what attached coservices are made for.
+In this particular case, we could have used a regular service, as we do not really need the coservice identifier, but in many cases, you may want to distinguish between several services registered at the same path (and with same parameters). That's what attached coservices are made for.
 
 It looks great, but if we refresh the page after creating an account, we can see there is a problem. We are creating the same account over and over again. This is because we are calling the create\_account\_service each time we refresh the page, obviously we don't want that. To solve this issue we will implement a dynamically created and registered service with limited lifespan and number of uses.
 
@@ -4259,7 +4279,8 @@ We register an HTML handler on this service, with the confirmation page. As a si
       let _ = Eliom.Registration.Action.register
 	~service:create_account_service
         (fun () () ->
-          users := (name, pwd)::!users;
+          if not (List.mem_assoc name !users)
+          then users := (name, pwd)::!users;
           Lwt.return ())
       in
       Lwt.return
@@ -4300,7 +4321,7 @@ On the other hand, if you want to implement a *shopping basket*, you want it to 
 
 **Concept: Session services**
 
-Eliom also makes it possible to restrict the scope of services to a session, a group of sessions, or even a client side process (if you have a client side program running). It works exactly like the scope of Eliom references. To do that, just add the optional parameter `~scope` to the registration function. By default, the value is `Eliom.Common.global_scope` (visible for everyone). Other possible values: `Eliom.Common.default_session_scope`, `Eliom.Common.default_group_scope`, or `Eliom.Common.default_process_scope`.
+Eliom also makes it possible to restrict the scope of services to a session, a group of sessions, or even a client side process (if you have a client side program running). It works exactly like the scope of Eliom references. To do that, just add the optional parameter `~scope` to the registration function. By default, the value is `Eliom.Common.site_scope` (visible for everyone). Other possible values: `Eliom.Common.default_session_scope`, `Eliom.Common.default_group_scope`, or `Eliom.Common.default_process_scope`.
 
 It is possible to register again for a session, tab or group, services that have already been registered with public (site) visibility. In such cases, Eliom will try first tab services, then session services, then group services, and finally site services. This makes possible to register specialized versions of a service for one user, for example when she logs in.
 
@@ -4534,7 +4555,7 @@ let stop_drawing { message_thread; drawing_thread } =
   Lwt.cancel message_thread;
   Lwt.cancel drawing_thread
 ```
-`Lwt.cancel t` cancels the promise `t`: here, it stops the loop reading the messages of the bus, and the loop handling mouse events. For more information, see the `Lwt programming guide` and `Eliom.Bus`.
+`Lwt.cancel t` cancels the promise `t`: here, it stops the loop reading the messages of the bus, and the loop handling mouse events. Option `~cancel_handler:true` of `mousedowns` makes the cancellation also stop a drawing in progress. For more information, see the `Lwt programming guide` and `Eliom.Bus`.
 
 ```ocaml
 let launch_client_canvas bus image_elt canvas_elt slider =
@@ -4571,14 +4592,14 @@ let launch_client_canvas bus image_elt canvas_elt slider =
   in
   let line ev =
     let v = compute_line ev in
-    let _ = Eliom.Bus.write bus v in
+    Lwt.async (fun () -> Eliom.Bus.write bus v);
     draw ctx v;
     Lwt.return ()
   in
   let t = Lwt_stream.iter (draw ctx) (Eliom.Bus.stream bus) in
   let drawing_thread =
     Lwt_js_events.(
-      mousedowns canvas (fun ev _ ->
+      mousedowns ~cancel_handler:true canvas (fun ev _ ->
         Dom.preventDefault ev;
         set_coord ev;
         let* () = line ev in
@@ -4791,7 +4812,7 @@ At this point, you can compile and run your application (`dune build`, then `dun
 
 We now want to restrict the site to connected users.
 
-From the [previous tutorial](./interaction.md), we copy the code handling users to `server.ml`, after the definition of `make_page` (and add `open Lwt.Syntax` at the beginning of the file):
+We add the code handling users to `server.ml`, after the definition of `make_page` (and add `open Lwt.Syntax` at the beginning of the file). It is adapted from the [previous tutorial](./interaction.md), but stores the users in an Ocsipersist table, and uses session groups:
 
 ```ocaml
 let connection_service = Eliom.Service.create
@@ -4829,7 +4850,15 @@ let () = Eliom.Registration.Action.register
   ~service:create_account_service
   (fun () (name, pwd) ->
     let* user_table = user_table in
-    Ocsipersist.Polymorphic.add user_table name pwd)
+    (* Refuse a name that is already taken. Two simultaneous requests
+       for the same new name could still both succeed. *)
+    Lwt.catch
+      (fun () ->
+        let* _ = Ocsipersist.Polymorphic.find user_table name in
+        Lwt.return_unit)
+      (function
+        | Not_found -> Ocsipersist.Polymorphic.add user_table name pwd
+        | exn -> Lwt.reraise exn))
 
 let () = Eliom.Registration.Action.register
   ~service:connection_service
@@ -5083,7 +5112,7 @@ let rec map_serial f l =
 
 ## More documentation
 
-Have a look at `Lwt's manual` for more details about Lwt. You will learn how to handle exceptions (using `Lwt.fail` and `Lwt.catch`). You will also learn for example how to create a thread that waits until it is awaken (using `Lwt.wait` and `Lwt.wakeup`).
+Have a look at `Lwt's manual` for more details about Lwt. You will learn how to handle exceptions (using `raise`, `Lwt.catch`, and `Lwt.reraise` in the catch-all case; `Lwt.fail` is only needed to create a rejected promise without raising). You will also learn for example how to create a thread that waits until it is awakened (using `Lwt.wait` and `Lwt.wakeup`).
 
 
 ---
@@ -5164,7 +5193,7 @@ Tyxml builds OCaml nodes. If you are using it server side, they are serialized a
 
 If the node has been created with `Eliom.Content.Html.F` (functional nodes), a new DOM node will be created every time you call such a conversion function.
 
-If the node has been created with `Eliom.Content.Html.D`, the conversion function will return the exact DOM node that exists in the page (and always the same one). If this "D" node is created server-side, Eliom will automatically add a identifier in the HTML page to be able to find it back.
+If the node has been created with `Eliom.Content.Html.D`, the conversion function will return the exact DOM node that exists in the page (and always the same one). If this "D" node is created server-side, Eliom will automatically add an identifier in the HTML page to be able to find it back.
 
 Example:
 
@@ -5183,7 +5212,7 @@ let%server create_widget () =
 ```
 Here, `d` must be a "D" node, as we want to bind click events on the actual node (that is already in the page), not create a new one.
 
-Remember to use "D" nodes if you want to use it in a injection (`~%d`). If you do not want to bother about "D" or "F" nodes, use "D" nodes by default (even if it will generate too much identifiers in the page). But remember that, the DOM semantics implies that "D" nodes cannot be inserted twice in a page.
+Remember to use "D" nodes if you want to use it in an injection (`~%d`). If you do not want to bother about "D" or "F" nodes, use "D" nodes by default (even if it will generate too many identifiers in the page). But remember that, the DOM semantics implies that "D" nodes cannot be inserted twice in a page.
 
 ### Manip
 
@@ -5197,7 +5226,7 @@ It is based on module [React](https://erratique.ch/software/react/doc/React/inde
 
 ## More documentation
 
-Have a look at [Tyxml's manual](https://ocsigen.org/tyxml/latest/tyxml/index.html) and `Eliom's manual` for more documentation about HTML manipulation in OCaml.
+Have a look at `Tyxml's manual` and `Eliom's manual` for more documentation about HTML manipulation in OCaml.
 
 
 ---
@@ -5238,6 +5267,7 @@ Then add them to the `(libraries ...)` in your `dune` file:
   eliom.server
   eliom-compat.server
   ocsigenserver-compat
+  ocsigenserver-compat.http
   ocsigenserver-compat.baselib
   ocsigen-start.server
   ocsigen-start-compat.server
@@ -5261,8 +5291,9 @@ Once the compat packages are in place, you can migrate your code file by file, r
 The following renaming patterns apply:
 
 - **Eliom**: `Eliom_xxx` becomes `Eliom.Xxx` (e.g. `Eliom_content.Html.F` → `Eliom.Content.Html.F`)
-- **Ocsigen Server**: `Ocsigen_xxx` becomes `Ocsigen.Xxx` (e.g. `Ocsigen_extensions.Configuration` → `Ocsigen.Extensions.Configuration`)
-- **Ocsigen Server baselib**: `Ocsigen_lib` becomes `Ocsigen_base.Lib`, `Ocsigen_cache` becomes `Ocsigen_base.Cache`
+- **Ocsigen Server**: `Ocsigen_xxx` becomes `Ocsigen.Xxx` (e.g. `Ocsigen_extensions.Configuration` → `Ocsigen.Extensions.Configuration`), except `Ocsigen_cohttp`, which becomes `Ocsigen.Ocsigen_cohttp`
+- **Ocsigen Server HTTP library**: `Ocsigen_header` becomes `Ocsigen_http.Header`, `Ocsigen_charset_mime` becomes `Ocsigen_http.Charset_mime`
+- **Ocsigen Server baselib**: `Ocsigen_lib` becomes `Ocsigen_base.Lib`, `Ocsigen_cache` becomes `Ocsigen_base.Cache`, `Ocsigen_loader` becomes `Ocsigen_base.Loader`, `Ocsigen_config_static` becomes `Ocsigen_base.Config_static`, `Ocsigen_stream` becomes `Ocsigen_base.Ocsigen_stream`
 - **Ocsigen Toolkit**: `Ot_xxx` becomes `Ot.Xxx` (e.g. `Ot_popup.popup` → `Ot.Popup.popup`)
 - **Ocsigen Start**: `Os_xxx` becomes `Os.Xxx` (e.g. `Os_session.connected_fun` → `Os.Session.connected_fun`)
 A few modules keep their old name because of conflicts with other libraries:
@@ -5299,11 +5330,27 @@ This is the same pattern adopted internally by `Ot.Icons.Make`.
 
 - `Eliom.run ()` → `Eliom.App.run ()`
 
+### Persistent data
+
+Eliom 13 stores its persistent data in JSON instead of `Marshal`, in new tables. **Upgrading a site to Eliom 13 resets all persistent data**: persistent Eliom references, persistent session data, session groups and persistent cookies. Users are logged out once, and persistent references start again from their default value. This includes the durable per-user data often kept in group-scope references (preferences...): export it before upgrading if you cannot lose it. The old tables are kept in the database. See `persistent references` in Eliom's manual.
+
+The `~persistent` parameter of `Eliom.Reference.eref` now takes a JSON codec with the name, and the stored type must be annotated with `[@@deriving json]` (same for the `~json` parameter of `Eliom.State.create_persistent_table`):
+
+```ocaml
+type user_pref = { lang : string; theme : string } [@@deriving json]
+
+let prefs =
+  Eliom.Reference.eref
+    ~persistent:("user_prefs", [%json: user_pref])
+    ~scope:Eliom.Common.default_group_scope
+    default_prefs
+```
+
 ### Other changes
 
 - With Eliom 13, use `ocsigen-i18n` 6\.0: its `--eliom` mode generates code with the new module names (`Eliom.Reference`, `Eliom.Content`...). Code generated by 5\.x uses the old names and needs `eliom-compat`. Keep `ocsigen-i18n` 5\.x for projects still on Eliom 12\.
 - Since 5\.0, `ocsigen-i18n` adds `[@@deriving json]` automatically in `--eliom` mode. Remove any `sed` hack that was adding it manually.
-- `ocsigen-i18n-generator` reads its TSV input from stdin in `--eliom` mode. In `dune` rules, pipe the input via `(with-stdin-from %{deps} (run ocsigen-i18n-generator --eliom ...))` rather than passing it as a positional argument.
+- The `ocsigen-i18n` command (and `ocsigen-i18n-generator`, which runs `ocsigen-i18n --eliom`) reads its TSV input from stdin, or from the file given with `--input-file`: a positional argument is ignored. In `dune` rules, pipe the input via `(with-stdin-from %{deps} (run ocsigen-i18n --eliom ...))`, as the `os` template does. See the [documentation of the generator](https://ocsigen.org/ocsigen-i18n/latest/generator.html).
 
 
 ---
@@ -5336,25 +5383,28 @@ It is not convenient to have to edit the code to change some configurations, lik
 
 ## Basic interface
 
-`Eliom.Config.get_config` returns the content of the `<eliom>` element of the configuration file, as a list of `Xml.xml` values from the `xml-light` library (add `xml-light` to the `libraries` of your `dune` file):
+`Eliom.Config.get_config` returns the content of the element of the configuration file that loads your module (`<eliommodule>`, or `<eliom>`), as a list of `Xml.xml` values from the `xml-light` library (add `xml-light` to the `libraries` of your `dune` file). Call it during the initialisation of your module. It fails when there is no configuration file, for instance when your program runs Ocsigen Server as a library: check it with `Ocsigen.Config.has_configuration_file` first, as the `os` template does:
 
 ```ocaml
 let static_dir =
-  match Eliom.Config.get_config () with
-  | [Xml.Element ("staticdir", [], [Xml.PCData dir])] -> dir
-  | [] ->
-    raise (Ocsigen.Extensions.Error_in_config_file
-             "staticdir must be configured")
-  | _ ->
-    raise (Ocsigen.Extensions.Error_in_config_file
-             "Unexpected content inside config")
+  if not (Ocsigen.Config.has_configuration_file ())
+  then "local/var/www/static" (* the default value *)
+  else
+    match Eliom.Config.get_config () with
+    | [Xml.Element ("staticdir", [], [Xml.PCData dir])] -> dir
+    | [] ->
+      raise (Ocsigen.Extensions.Error_in_config_file
+               "staticdir must be configured")
+    | _ ->
+      raise (Ocsigen.Extensions.Error_in_config_file
+               "Unexpected content inside config")
 ```
-This will add a mandatory child to the eliom tag in the configuration file:
+With a configuration file, this adds a mandatory child to the `<eliommodule>` element:
 
 ```
-<eliom module="path/to/your/module.cma">
+<eliommodule findlib-package="mysite">
   <staticdir>/tmp/static</staticdir>
-</eliom>
+</eliommodule>
 ```
 
 ## Declarative interface
@@ -5362,12 +5412,12 @@ This will add a mandatory child to the eliom tag in the configuration file:
 Module `Eliom.Config` also lets you describe the elements and attributes you expect, and parses them for you. For instance, here is how you can add an element `<LDAP>` in the configuration file to store a list of LDAP servers your application interacts with:
 
 ```
-<eliom module="path/to/your/module.cma">
+<eliommodule findlib-package="mysite">
   <LDAP host="ldap1.example.com"/>
   <LDAP host="ldap2.example.com" port="636"/>
-</eliom>
+</eliommodule>
 ```
-`Eliom.Config.parse_config` processes the whole content of the `<eliom>` element: it rejects any other child (such as the `<staticdir>` of the previous example), unless you handle it with its `~other_elements` parameter.
+`Eliom.Config.parse_config` processes the whole content of the `<eliommodule>` element: it rejects any other child (such as the `<staticdir>` of the previous example), unless you handle it with its `~other_elements` parameter.
 
 ```ocaml
 (* An LDAP server is characterized by a host and a port. *)
@@ -5407,7 +5457,9 @@ let ldap_configuration = Ocsigen.Extensions.Configuration.(
   element ~init ~name ~obligatory ~attributes ()
 )
 
-let () = Eliom.Config.parse_config [ldap_configuration]
+let () =
+  if Ocsigen.Config.has_configuration_file ()
+  then Eliom.Config.parse_config [ldap_configuration]
 ```
 
 
@@ -5530,7 +5582,7 @@ Next step is to define our API services. We define four of them with the same pa
 
 - GET method will be used to access the database, either all of it if no identifier is provided, or a single resource otherwise. An error will be returned if no resource matches the identifier.
 - POST method will be used to create a new resource (or update it if it already exists). We set a single POST parameter: `Eliom.Parameter.raw_post_data`, in order to retrieve raw JSON and bypass POST parameters decoding.
-- PUT method will be used to update an existing resource. An error will be returned if no resource matches the identifier. We don't need to define POST parameters: PUT services take `Eliom.Parameter.raw_post_data` as default content.
+- PUT method will be used to update an existing resource. An error will be returned if no resource matches the identifier. We don't need to define POST parameters: PUT and DELETE services can only receive their body as `Eliom.Parameter.raw_post_data`.
 - DELETE method will be used to delete a resource. Deleting a location that does not exist also succeeds: DELETE is idempotent.
 ```ocaml
 let read_service =
@@ -5933,7 +5985,7 @@ let () = Eliom.Registration.Action.register
 
 **Concept: Ocsipersist**
 
-Ocsipersist implements simple typed key/value tables. It can use different backends (SQLite, PostgreSQL or DBM). For more information see `Ocsipersist.table`.
+Ocsipersist implements simple typed key/value tables. It can use different backends (SQLite, PostgreSQL or DBM). For more information see `Ocsipersist.Polymorphic`.
 
 
 ---
@@ -5981,7 +6033,7 @@ To understand how an application is organised, read the [client-server applicati
 
 The generated projects build with dune. The `app` template runs with `dune build` then `dune exec myapp`; the `os` template with `make db-init db-create db-update` (once) then `make test.byte`. Details are in the `README.md` of the project and in the `distillery manual`.
 
-The client-side code is compiled to JavaScript, and to WebAssembly if you call `Eliom.Config.set_enable_wasm true` (the templates do): the server then sends the WebAssembly version to the browsers that support it.
+The client-side code is compiled to JavaScript, and also to WebAssembly in the templates (see `USE_WASM` in the `Makefile.options` of the `os` template). `Eliom.Config.set_enable_wasm true`, or `<wasm enabled="true"/>` in the configuration file, makes the server send the WebAssembly version to the browsers that support it (the templates enable it). It does not compile anything: the WebAssembly version must be built.
 
 ### How do I configure and launch Ocsigen Server?
 
@@ -6121,7 +6173,7 @@ let%server links =
   ; (* the current page: *)
     a ~service:Eliom.Service.reload_action [txt "Reload"] () ]
 ```
-`Eliom.Service.reload_action` links to the current page, whatever its URL. In a client-server application, clicking a link towards a service of the application changes page without leaving the client-side program. For a service that does not send a page of the application (a file, JSON...), add `~xhr:false`: otherwise the client-side program first requests it, then is told to leave the application and load it again. See `links and forms`.
+`Eliom.Service.reload_action` links to the current page, whatever its URL. In a client-server application, clicking a link towards a service of the application changes page without leaving the client-side program. Eliom makes plain links towards the services that never send a page of the application (registered with `File`, `String`, `Html`...). A service registered with `Any` may send either: when it does not send a page of the application (a file, JSON...), add `~xhr:false` to its links. Otherwise the client-side program first requests it, then is told to leave the application and load it again, and the service runs twice. See `links and forms`.
 
 ### How do I write a form?
 
@@ -6572,7 +6624,7 @@ On the first request, the server generates the page, as usual. The handler is sh
 
 ### How do I change page from client-side code?
 
-Call `Eliom.Client.change_page` with the service and its parameters (GET then POST). It works for any service, and generates the page on the client when the service is registered there:
+Call `Eliom.Client.change_page` with the service and its parameters (GET then POST). It works for any service that is not an OCaml service (registered with `Ocaml`), and generates the page on the client when the service is registered there:
 
 ```ocaml
 let%client go_to_item id = Eliom.Client.change_page ~service:item_page id ()
@@ -6687,7 +6739,7 @@ Call `Chat_notif.unlisten` when the user leaves the room. Without Ocsigen Start,
 
 With Ocsigen Start, you have nothing to do: when the server-side state of the tab is lost (server restarted, session closed or expired), the client restarts the application.
 
-Otherwise, reading from a channel raises `Eliom.Comet.Channel_full` or `Eliom.Comet.Channel_closed` when the server has lost it, and `Eliom.Comet.set_handle_exn_function` sets what to do for other errors. The simplest is to reload the page:
+Otherwise, reading from a channel raises `Eliom.Comet.Channel_closed` when the server has lost it (`Eliom.Comet.Channel_full` means that messages were lost because the client fell too far behind), and `Eliom.Comet.set_handle_exn_function` sets what to do for other errors. The simplest is to reload the page:
 
 ```ocaml
 let%client () =
@@ -6786,7 +6838,7 @@ let%rpc delete_photo (photo : int64) : unit Lwt.t =
     (fun myid photo -> Db.delete_photo ~owner:myid photo)
     photo
 ```
-`~allow` and `~deny` restrict access to groups of users. The `Opt` versions (`Os.Session.Opt.connected_fun`) also accept users who are not connected, with `None`. In the `os` template, pages use `Myapp_page.Opt.connected_page`, which also displays a connection form when needed.
+`~allow` and `~deny` restrict access to groups of users. The `Opt` versions (`Os.Session.Opt.connected_fun`) also accept users who are not connected, with `None`. In the `os` template, pages use `Myapp_page.Opt.connected_page`, and the header added by `Myapp_container.page` shows the connection box to users who are not connected.
 
 ### How do I know who the current user is?
 
@@ -6887,7 +6939,7 @@ let%client () =
        method greet name = Js.string ("Hello " ^ Js.to_string name)
     end)
 ```
-JavaScript can then call `myLib.greet("Alice")`. To pass an OCaml function as a callback, use `Js_of_ocaml.Js.wrap_callback`. See the [manual page on bindings](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/bindings.html).
+JavaScript can then call `myLib.greet("Alice")`. To pass an OCaml function as a callback, use `Js_of_ocaml.Js.wrap_callback`. See the Js\_of\_ocaml manual pages on `JavaScript interoperability` and on `exporting OCaml code to JavaScript`.
 
 ### How do I load a JavaScript library?
 
@@ -7026,7 +7078,7 @@ let%client hide_status_bar () =
   in
   Js.Optdef.iter status_bar (fun status_bar -> status_bar##hide)
 ```
-The type annotation lists the methods you call (see the [manual page on bindings](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/bindings.html)). This plugin is `cordova-plugin-statusbar`, which the template includes.
+The type annotation lists the methods you call (see the Js\_of\_ocaml `manual page on JavaScript interoperability`). This plugin is `cordova-plugin-statusbar`, which the template includes.
 
 ### How do I write logs?
 
@@ -7039,12 +7091,11 @@ module%shared Log = (val Logs.src_log src : Logs.LOG)
 let%shared accept_payment amount =
   Log.info (fun m -> m "payment of %d accepted" amount)
 ```
-By default, only warnings and errors are logged. Lower the level of a source in the configuration file:
+By default, only warnings and errors are logged. Lower the level of a source in your code:
 
-```xml
-<loglevel source="myapp:payment" level="info"/>
+```ocaml
+let%shared () = Logs.Src.set_level src (Some Logs.Info)
 ```
-or for all sources with option `-v` of `ocsigenserver` (see the `configuration file documentation`).
 
 ### How do I put my application in production?
 
@@ -7099,7 +7150,6 @@ The reference manuals and APIs of these libraries are in their own packages: `El
 
 - [Install Ocsigen](https://ocsigen.org/install)
 - [Your first app in 5 minutes](./start.md)
-- [Interactive tutorial: Writing a chat app](https://ocsigen.org/talks/tutochat.html)
 - [Client/server application: Graffiti](./application.md)
 - [Eliom apps basics: writing client-server widgets](./tutowidgets.md)
 - [Session data: Eliom references](./how-to-register-session-data.md)
@@ -7122,6 +7172,7 @@ The reference manuals and APIs of these libraries are in their own packages: `El
 - [Custom configuration](./custom-conf.md)
 - [RESTful JSON API](./rest.md)
 - [Persistent tables with Ocsipersist](./ocsipersist.md)
+- [Interactive tutorial: Writing a chat app](https://ocsigen.org/talks/tutochat.html) (written for an older version of Eliom: the names of modules and templates have changed since)
 
 ## How-to
 

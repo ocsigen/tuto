@@ -84,7 +84,7 @@ let stop_drawing { message_thread; drawing_thread } =
   Lwt.cancel message_thread;
   Lwt.cancel drawing_thread
 ```
-`Lwt.cancel t` cancels the promise `t`: here, it stops the loop reading the messages of the bus, and the loop handling mouse events. For more information, see the `Lwt programming guide` and `Eliom.Bus`.
+`Lwt.cancel t` cancels the promise `t`: here, it stops the loop reading the messages of the bus, and the loop handling mouse events. Option `~cancel_handler:true` of `mousedowns` makes the cancellation also stop a drawing in progress. For more information, see the `Lwt programming guide` and `Eliom.Bus`.
 
 ```ocaml
 let launch_client_canvas bus image_elt canvas_elt slider =
@@ -121,14 +121,14 @@ let launch_client_canvas bus image_elt canvas_elt slider =
   in
   let line ev =
     let v = compute_line ev in
-    let _ = Eliom.Bus.write bus v in
+    Lwt.async (fun () -> Eliom.Bus.write bus v);
     draw ctx v;
     Lwt.return ()
   in
   let t = Lwt_stream.iter (draw ctx) (Eliom.Bus.stream bus) in
   let drawing_thread =
     Lwt_js_events.(
-      mousedowns canvas (fun ev _ ->
+      mousedowns ~cancel_handler:true canvas (fun ev _ ->
         Dom.preventDefault ev;
         set_coord ev;
         let* () = line ev in
@@ -341,7 +341,7 @@ At this point, you can compile and run your application (`dune build`, then `dun
 
 We now want to restrict the site to connected users.
 
-From the [previous tutorial](./interaction.md), we copy the code handling users to `server.ml`, after the definition of `make_page` (and add `open Lwt.Syntax` at the beginning of the file):
+We add the code handling users to `server.ml`, after the definition of `make_page` (and add `open Lwt.Syntax` at the beginning of the file). It is adapted from the [previous tutorial](./interaction.md), but stores the users in an Ocsipersist table, and uses session groups:
 
 ```ocaml
 let connection_service = Eliom.Service.create
@@ -379,7 +379,15 @@ let () = Eliom.Registration.Action.register
   ~service:create_account_service
   (fun () (name, pwd) ->
     let* user_table = user_table in
-    Ocsipersist.Polymorphic.add user_table name pwd)
+    (* Refuse a name that is already taken. Two simultaneous requests
+       for the same new name could still both succeed. *)
+    Lwt.catch
+      (fun () ->
+        let* _ = Ocsipersist.Polymorphic.find user_table name in
+        Lwt.return_unit)
+      (function
+        | Not_found -> Ocsipersist.Polymorphic.add user_table name pwd
+        | exn -> Lwt.reraise exn))
 
 let () = Eliom.Registration.Action.register
   ~service:connection_service

@@ -171,13 +171,13 @@ Services can return a typed HTML page as in the example above, but also any othe
 | `Html` | Services returning typed HTML pages |
 | `Html_text` | Services returning untyped HTML pages as strings |
 | `App` | Apply this functor to generate registration functions for services belonging to an Eliom client/server application. These services also return typed HTML pages, but Eliom will automatically add the client-side program as a JS file, and all the data needed (values of all injections, etc.) |
-| `Flow` | Services returning portions of HTML pages. |
+| `Flow5` | Services returning portions of HTML pages. |
 | `Action` | Services performing actions (server side effects) with or without reloading the page (e.g. login, logout, payment, modification of user information...) |
-| `Files` | Serve files from the server hard drive |
+| `File` | Serve files from the server hard drive |
 | `Ocaml` | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for server functions \-- see below) |
 | `String` | Services returning any OCaml string (array of byte) |
 | `Redirection` | Services returning an HTTP redirection to another service |
-| `Any` | To be used to make the service chose what it sends. Call function `send` from the corresponding module to choose the output. |
+| `Any` | To be used to make the service choose what it sends. Call function `send` from the corresponding module to choose the output. |
 | `Customize` | Apply this functor to define your own registration module |
 
 ### Parameters
@@ -201,7 +201,7 @@ Eliom.Parameter.(set string "s")
    (* /path?s=toto&s=titi&s=bobo *)
 
 Eliom.Parameter.(list "l" (int "i"))
-   (* /path?l[0]=11&l[1]=2&l[2]=42 *)
+   (* /path?l.i[0]=11&l.i[1]=2&l.i[2]=42 *)
 
 Eliom.Parameter.(suffix (int "year" ** int "month"))
    (* /path/2012/09 *)
@@ -242,7 +242,7 @@ Use `Eliom.Service.extern` to create links or forms towards external Web sites a
 
 Use service `(Eliom.Service.static_dir ())` to create links towards static files (see example below for images).
 
-Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page and restart the client-side program.
+Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page without stopping the client-side program, or `Eliom.Client.exit_to ~service:Eliom.Service.reload_action () ()` to load it again from scratch and restart the client-side program.
 
 `Full documentation about services`, [a tutorial about traditional service based Web programming](./interaction.md), API documentation of modules `Eliom.Service` and `Eliom.Registration`.
 
@@ -265,7 +265,7 @@ In this section, we will show how to compile and run a *server-side only* Web si
 
 This section shows how to build your own executable, with Ocsigen Server linked in as a library, without a configuration file.
 
-Run the following commands:
+Run the following commands in a directory other than the one of the `mysite` project created above (`dune init` would add files to it):
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -281,7 +281,7 @@ mkdir -p local/var/run
 ```
 Add libraries `ocsipersist-sqlite`, `eliom.server` and `ocsigenserver.ext.staticmod` to the `libraries` field of file `bin/dune`.
 
-Copy the definition and registration of service `myservice` at the beginning of file `bin/main.ml`, and replace the call to `Ocsigen.Server.start` by the following lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
+Replace the content of file `bin/main.ml` by the definition and registration of service `myservice`, followed by these lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
 
 ```ocaml
 let () =
@@ -305,7 +305,7 @@ Open URL `http://localhost:8080/foo?myparam=Hello&i=27` with your browser.
 
 ### Load your site with the `ocsigenserver` command
 
-Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file.
+Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file. Again, start from a new directory:
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -371,16 +371,16 @@ Eliom.Content.Html.D.a ~service:other_service [txt "Other"] ("hello", Some 4)
 ```
 Modules `Eliom.Content.Html.F` and `D` define the form's elements with the usual typed interface from TyXML. Use this for example if you have a client side program and want to manipulate the form's content from client side functions (for example do a server function call with the form's elements' content).
 
-In contrast, modules `Eliom.Content.Html.F.Form` and `D.Form` define a typed interface for form elements. Use this for links (see above), or if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. See more information in the [server-side programming manual](./basics-server.md).
+In contrast, modules `Eliom.Content.Html.F.Form` and `D.Form` define a typed interface for form elements. Use this if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. See more information in the [server-side programming manual](./basics-server.md).
 
 ## Js\_of\_ocaml
 
-*Js\_of\_ocaml* is a compiler of OCaml bytecode to JavaScript, allowing to run Ocaml programs in a Web browser. Its key features are the following:
+*Js\_of\_ocaml* is a compiler of OCaml bytecode to JavaScript, allowing to run OCaml programs in a Web browser. Its key features are the following:
 
 - The whole language, and most of the standard library are supported.
 - You can use a standard installation of OCaml to compile your programs. In particular, you do not have to recompile a library to use it with Js\_of\_ocaml.
 - It comes with a library to interface with the browser API.
-**WebAssembly:** OCaml programs can also be compiled to WebAssembly using *wasm\_of\_ocaml*. Eliom provides automatic browser detection: if WebAssembly is supported, the WASM version is loaded, otherwise it falls back to JavaScript.
+**WebAssembly:** OCaml programs can also be compiled to WebAssembly using *wasm\_of\_ocaml*. Eliom can detect the browser: if WebAssembly is supported, the WASM version is loaded, otherwise it falls back to JavaScript. This detection is disabled by default. When the client is also compiled to WebAssembly, enable it with `Eliom.Config.set_enable_wasm true` or with `<wasm enabled="true"/>` in the configuration file (the templates do).
 
 Interaction with Javascript can be done:
 
@@ -448,7 +448,7 @@ val fsth3 :
 
 ### DOM nodes and TyXML/Eliom.Content nodes
 
-Functions [`Eliom.Content.Html.To_dom.of_element`, `Eliom.Content.Html.To_dom.of_div`, etc.](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml-tyxml/Js_of_ocaml_tyxml/Tyxml_cast_sigs/module-type-OF/index.html) help to convert TyXML/Eliom.Content nodes into the DOM/js\_of\_ocaml counterparts.
+Functions `Eliom.Content.Html.To_dom.of_element`, `Eliom.Content.Html.To_dom.of_div`, etc. (module [`Eliom.Content.Html.To_dom`](https://ocsigen.org/eliom/dev/eliom.client/Eliom/Content/Html/To_dom/index.html)) help to convert TyXML/Eliom.Content nodes into the DOM/js\_of\_ocaml counterparts.
 
 Module `Eliom.Content.Html.Manip` allows direct manipulation of TyXML nodes without conversion (only for D nodes) (see for example `Eliom.Content.Html.Manip.appendChild`, `Eliom.Content.Html.Manip.removeSelf` `Eliom.Content.Html.Manip.Class.add`).
 
@@ -506,7 +506,7 @@ If such section is reached while generating a page on server side, the client-si
 
 If such section is reached while generating a page on client side, the client-side code will be executed immediately
 
-If such section is reached during module initialization on the server (global client section), it will be executed on client side everytime a new client side program is launched.
+If such section is reached during module initialization on the server (global client section), it will be executed on client side every time a new client side program is launched.
 
 The tutorial [Client-Server Widgets](./tutowidgets.md) shows how client values can be manipulated on server side.
 
@@ -547,7 +547,7 @@ Warning: type annotations are mandatory here so that the ppx can automatically i
 type%shared t = A | B
 [@@deriving json]
 ```
-[More documentation about the JSON deriver](https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml/ppx-deriving.html).
+`More documentation about the JSON deriver`.
 
 ### How it works
 
@@ -672,7 +672,7 @@ let* () = Eliom.Reference.set count_ref (count + 1) in
 ```
 With function `Eliom.Reference.eref_from_fun`, you can create Eliom references without initial value. The initial value is computed for the session the first time you use it.
 
-An Eliom reference can be persistant (value saved on hard drive) or volatile (in memory).
+An Eliom reference can be persistent (value saved on hard drive) or volatile (in memory).
 
 ### Scopes
 
@@ -719,7 +719,7 @@ Lwt.async (fun () ->
 
 Ocsigen Toolkit defines several widgets that can be generated either on server or client sides. Have a look at [Ocsigen Start's demo app](https://ocsigen-1.inria.fr/ocsigen-start/demo/) (or the [corresponding Android app](https://play.google.com/store/apps/details?id=com.osdemo.mobile)) to see them in action: carousel, drawer menu, date or time picker, color picker, pull to refresh feature for mobile apps, etc.
 
-For example module `Ot.Spinner` implements a widgets that you can use to display a spinner (or fake elements) when some parts of your page take time to appear. It can be used in shared sections and gives you precise control of the delays and the feeling of responsiveness of your app.
+For example module `Ot.Spinner` implements a widget that you can use to display a spinner (or fake elements) when some parts of your page take time to appear. It can be used in shared sections and gives you precise control of the delays and the feeling of responsiveness of your app.
 
 ## Ocsigen Start
 
@@ -759,7 +759,7 @@ If you want to be notified when there is a new message in a chat room, call func
 
 If you want to send a message in a chat room, call function `Notif.notify` (server side) with the chat room id and the message as parameters.
 
-On client side, `~%(Notif.client_ev ())` is a React event of type `(key, notif) React.E.t`. Use it to receive the messages.
+On client side, `~%(Notif.client_ev ())` is a React event of type `(key * notification) React.E.t`. Use it to receive the messages.
 
 Have a look at a [running example](https://ocsigen-1.inria.fr/ocsigen-start/demo/demo-notif) in Ocsigen Start's demo ([source](https://github.com/ocsigen/os_template/blob/master/lib/demo_notif.eliom)).
 
@@ -773,19 +773,23 @@ Eliom has other communication modules:
 
 [Ocsigen i18n](https://github.com/ocsigen/ocsigen-i18n) is an internationalisation library for your OCaml programs.
 
-Create a .tsv file with, on each line, a key and the text in several languages:
+Create a .tsv file with, on each line, a key and the text in several languages, separated by tab characters:
 
 ```
-welcome_message Welcome everybody!        Bienvenue à tous !      Benvenuti a tutti !
+welcome_message	Welcome everybody!	Bienvenue à tous !	Benvenuti a tutti !
 ```
-and Ocsigen i18n will automatically generate functions like this one:
+and the `ocsigen-i18n` command (`ocsigen-i18n --eliom --languages en,fr,it < myapp_i18n.tsv > myapp_i18n.eliom`) will automatically generate functions like this one:
 
 ```ocaml
-let%shared welcome_message ?(lang = get_language ()) () () =
-  match lang with
-  | En -> [txt "Welcome everybody!"]
-  | Fr -> [txt "Bienvenue à tous !"]
-  | It -> [txt "Benvenuti a tutti !"]
+[%%shared
+module Tr = struct
+  let welcome_message ?(lang = get_language ()) () () =
+    match lang with
+    | En -> [txt "Welcome everybody!"]
+    | Fr -> [txt "Bienvenue à tous !"]
+    | It -> [txt "Benvenuti a tutti !"]
+  ...
+end]
 ```
 Ocsigen i18n also defines a syntax extension to use these functions:
 
@@ -797,7 +801,7 @@ Ocsigen i18n offers many other features:
 - Text can be inserted as a TyXML node (as in the example above) or as a string (ex: `[%i18n S.welcome_message]`),
 - Text can be parametrizable, or contain holes (ex: `[%i18n welcome ~capitalize:true ~name:"William"]`)
 - .tsv file can be split into several modules
-Have a look at the [README file](https://github.com/ocsigen/ocsigen-i18n) to see the full documentation, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
+Have a look at [its documentation](https://ocsigen.org/ocsigen-i18n/latest/) to see all its features, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
 
 ## Reactive programming
 
@@ -812,7 +816,7 @@ Function `React.S.create` creates a signal and a function to change its value:
 ```ocaml
 let%client mysignal, set_mysignal = React.S.create 0
 ```
-Functions like `React.S.map` or `React.S.l2` create new signals from one (resp. two) input signals. They are updated automatically when their input signals change. For example, we can can define the same value as a string signal and as TyXML node signal:
+Functions like `React.S.map` or `React.S.l2` create new signals from one (resp. two) input signals. They are updated automatically when their input signals change. For example, we can define the same value as a string signal and as TyXML node signal:
 
 ```ocaml
 let%client s_string = React.S.map string_of_int mysignal
@@ -835,7 +839,7 @@ Module `Eliom.Content.Html.R` also defines all TyXML nodes, which take reactive 
 
 For example `Eliom.Content.Html.R.txt` takes a value of type `string React.S.t` as parameter (string signal).
 
-Instead of taking a list signal as parameter, functions like `div` or `p` of module `Eliom.Content.Html.R` take a parameter of type [Eliom.Content.Html.F.elt ReactiveData.RList.t](https://github.com/ocsigen/reactiveData). This enables incremental update of the content (usually, appending an element at the end of the list, without having to redraw the whole list). See an example with `ReactiveData` in [this tutorial](./tutoreact.md).
+Instead of taking a list signal as parameter, functions like `div` or `p` of module `Eliom.Content.Html.R` take a parameter of type `Eliom.Content.Html.F.elt ReactiveData.RList.t` (see module [`ReactiveData.RList`](https://ocsigen.org/reactiveData/dev/ReactiveData/RList/index.html)). This enables incremental update of the content (usually, appending an element at the end of the list, without having to redraw the whole list). See an example with `ReactiveData` in [this tutorial](./tutoreact.md).
 
 Node attributes can also be reactive. For example if `s` has type `string list React.S.t`, you can write `Eliom.Content.Html.F.div ~a:[R.a_class s] []`.
 

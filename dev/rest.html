@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>RESTful JSON API using Eliom — Doc</title>
+  <title>RESTful JSON API using Eliom — Tutorial</title>
   <link rel="stylesheet" href="/css/style.css"/>
   <link rel="stylesheet" href="/css/ocsigen-odoc.css"/>
   <link rel="alternate" type="text/markdown" href="./rest.md"/>
@@ -31,7 +31,7 @@
      /wodoc/ prefix. -->
 <div class="page-header">
   <p class="logo-ocsigen"><a href="/"><img src="/img/ocsigen-white.svg" alt="Ocsigen"/></a></p>
-  <p class="logo-subproject">Doc</p>
+  <p class="logo-subproject">Tutorial</p>
 
   <div class="mainmenu">
     <p class="mainmenu-home" data-wodoc-page="githubio"><a href="/">Home</a></p>
@@ -105,7 +105,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -128,6 +127,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3 current" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -167,7 +167,6 @@
 <ul class="api-section">
 <li class="ml3"><a href="/install">Install Ocsigen</a></li>
 <li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
-<li class="ml3"><a href="/talks/tutochat.html">Interactive tutorial: Writing a chat app</a></li>
 <li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
 <li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
 <li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
@@ -190,6 +189,7 @@
 <li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
 <li class="ml3 current" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
 <li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
 </ul>
 <h3>How-to</h3>
 <ul class="api-section">
@@ -235,7 +235,7 @@ let db : location Ocsipersist.table Lwt.t =
  (preprocess (pps ppx_deriving_yojson))</code></pre></aside><h2 id="services">Services definition</h2><p>First, let's define common service parameters:</p><ul><li>The <code>path</code> of the API: it's the same for all services.</li></ul><ul><li>The GET parameter, which is an optional identifier given as a URL suffix. We set it as optional so we can distinguish GET requests for all resources or a single one, and return a detailed error if the identifier is missing in POST, PUT and DELETE requests. An alternative would be to use two services at the same path (one with id and the other without).</li></ul><pre class="language-ocaml"><code>let path = Eliom.Service.Path [&quot;&quot;]
 
 let get_params =
-  Eliom.Parameter.(suffix (neopt (string &quot;id&quot;)))</code></pre><p>Next step is to define our API services. We define four of them with the same path, using the four HTTP methods at our disposal:</p><ul><li>GET method will be used to access the database, either all of it if no identifier is provided, or a single resource otherwise. An error will be returned if no resource matches the identifier.</li></ul><ul><li>POST method will be used to create a new resource (or update it if it already exists). We set a single POST parameter: <code>Eliom.Parameter.raw_post_data</code>, in order to retrieve raw JSON and bypass POST parameters decoding.</li></ul><ul><li>PUT method will be used to update an existing resource. An error will be returned if no resource matches the identifier. We don't need to define POST parameters: PUT services take <code>Eliom.Parameter.raw_post_data</code> as default content.</li></ul><ul><li>DELETE method will be used to delete a resource. Deleting a location that does not exist also succeeds: DELETE is idempotent.</li></ul><pre class="language-ocaml"><code>let read_service =
+  Eliom.Parameter.(suffix (neopt (string &quot;id&quot;)))</code></pre><p>Next step is to define our API services. We define four of them with the same path, using the four HTTP methods at our disposal:</p><ul><li>GET method will be used to access the database, either all of it if no identifier is provided, or a single resource otherwise. An error will be returned if no resource matches the identifier.</li></ul><ul><li>POST method will be used to create a new resource (or update it if it already exists). We set a single POST parameter: <code>Eliom.Parameter.raw_post_data</code>, in order to retrieve raw JSON and bypass POST parameters decoding.</li></ul><ul><li>PUT method will be used to update an existing resource. An error will be returned if no resource matches the identifier. We don't need to define POST parameters: PUT and DELETE services can only receive their body as <code>Eliom.Parameter.raw_post_data</code>.</li></ul><ul><li>DELETE method will be used to delete a resource. Deleting a location that does not exist also succeeds: DELETE is idempotent.</li></ul><pre class="language-ocaml"><code>let read_service =
   Eliom.Service.create
     ~path
     ~meth:(Eliom.Service.Get get_params)

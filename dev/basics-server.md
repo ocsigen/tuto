@@ -84,7 +84,7 @@ The following configuration file corresponds to the program above:
 
 ## Eliom: Services
 
- The following code shows how to create a service that answers for requests at URL `http://.../aaa/bbb`, by invoking an Ocaml function `f` of type:
+ The following code shows how to create a service that answers for requests at URL `http://.../aaa/bbb`, by invoking an OCaml function `f` of type:
 
 ```ocaml
 
@@ -121,7 +121,7 @@ In this section, we will show how to compile and run a *server-side only* Web si
 
 This section shows how to build your own executable, with Ocsigen Server linked in as a library, without a configuration file.
 
-Run the following commands:
+Run the following commands in a directory other than the one of the `mysite` project created above (`dune init` would add files to it):
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -137,7 +137,7 @@ mkdir -p local/var/run
 ```
 Add libraries `ocsipersist-sqlite`, `eliom.server` and `ocsigenserver.ext.staticmod` to the `libraries` field of file `bin/dune`.
 
-Copy the definition and registration of service `myservice` at the beginning of file `bin/main.ml`, and replace the call to `Ocsigen.Server.start` by the following lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
+Replace the content of file `bin/main.ml` by the definition and registration of service `myservice`, followed by these lines. `Ocsipersist_settings.set_db_file` gives the SQLite file where Eliom keeps its persistent data, as `<database file="..."/>` does in a configuration file:
 
 ```ocaml
 let () =
@@ -161,7 +161,7 @@ Open URL `http://localhost:8080/aaa/bbb` with your browser.
 
 ### Load your site with the `ocsigenserver` command
 
-Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file.
+Alternatively, you can compile your site as an *Eliom module* (an OCaml library containing your services), and have the `ocsigenserver` command load it dynamically, as specified in a configuration file. Again, start from a new directory:
 
 ```
 opam install ocsipersist-sqlite-config eliom
@@ -293,13 +293,13 @@ Services can return a typed HTML page as in the example above, but also any othe
 | `Html` | Services returning typed HTML pages |
 | `Html_text` | Services returning untyped HTML pages as strings |
 | `App` | Apply this functor to generate registration functions for services belonging to an Eliom client/server application. These services also return typed HTML pages, but Eliom will automatically add the client-side program as a JS file, and all the data needed (values of all injections, etc.) |
-| `Flow` | Services returning portions of HTML pages. |
+| `Flow5` | Services returning portions of HTML pages. |
 | `Action` | Services performing actions (server side effects) with or without reloading the page (e.g. login, logout, payment, modification of user information...) |
-| `Files` | Serve files from the server hard drive |
-| `Ocaml` | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for server functions \-- see below) |
+| `File` | Serve files from the server hard drive |
+| `Ocaml` | Services returning OCaml values to be sent to a client side OCaml program (this kind of services is used as low level interface for the remote procedure calls of client-server apps) |
 | `String` | Services returning any OCaml string (array of byte) |
 | `Redirection` | Services returning an HTTP redirection to another service |
-| `Any` | To be used to make the service chose what it sends. Call function `send` from the corresponding module to choose the output. |
+| `Any` | To be used to make the service choose what it sends. Call function `send` from the corresponding module to choose the output. |
 | `Customize` | Apply this functor to define your own registration module |
 
 ## Eliom: Typing page parameters
@@ -350,7 +350,7 @@ Eliom.Parameter.(set string "s")
    (* /path?s=toto&s=titi&s=bobo *)
 
 Eliom.Parameter.(list "l" (int "i"))
-   (* /path?l[0]=11&l[1]=2&l[2]=42 *)
+   (* /path?l.i[0]=11&l.i[1]=2&l.i[2]=42 *)
 
 Eliom.Parameter.(suffix (int "year" ** int "month"))
    (* /path/2012/09 *)
@@ -375,7 +375,7 @@ The detailed explanation of services can be found in `Eliom's manual`. Here is a
 
 ### Pathless services
 
-Pathless services are not identified by the path in the URL, but by a name given as parameter, regardless of the path. Use this to make a functionality available from all pages (for example: log-in or log-out actions, add something in a shopping basket ...). The name can be specified manually using the `~name` optional parameter, otherwise, a random name is generated automatically. This is also used to implement server functions (see below). If you are programming a client-server Eliom app, you will often prefer remote procedure calls (\`let%rpc\`).
+Pathless services are not identified by the path in the URL, but by a name given as parameter, regardless of the path. Use this to make a functionality available from all pages (for example: log-in or log-out actions, add something in a shopping basket ...). The name can be specified manually using the `~name` optional parameter, otherwise, a random name is generated automatically. If you are programming a client-server Eliom app, you will often prefer remote procedure calls (`let%rpc`), which are implemented with pathless services.
 
 ```ocaml
 let pathless_service =
@@ -401,7 +401,7 @@ Use `Eliom.Service.extern` to create links or forms towards external Web sites a
 
 Use service `(Eliom.Service.static_dir ())` to create links towards static files (see example below for images).
 
-Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page and restart the client-side program.
+Use service `Eliom.Service.reload_action` and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call `Os.Lib.reload` to reload the page without stopping the client-side program, or `Eliom.Client.exit_to ~service:Eliom.Service.reload_action () ()` to load it again from scratch and restart the client-side program.
 
 `Full documentation about services`, [a tutorial about traditional service based Web programming](./interaction.md), API documentation of modules `Eliom.Service` and `Eliom.Registration`.
 
@@ -426,7 +426,7 @@ Eliom.Content.Html.F.a ~service:other_service [txt "Other"] ("hello", Some 4)
 ```
 Module `Eliom.Content.Html.F` defines the form's elements with the usual typed interface from TyXML. Use this for example if you have a client side program and want to manipulate the form's content from client side functions (for example do a server function call with the form's elements' content).
 
-In contrast, module `Eliom.Content.Html.F.Form` defines a typed interface for form elements. Use this for links (see above), or if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. For example, with the following service, which takes two POST parameters:
+In contrast, module `Eliom.Content.Html.F.Form` defines a typed interface for form elements. Use this if you program traditional server-side Web interaction (with or without client-side program). This will statically check that your forms match the services. For example, with the following service, which takes two POST parameters:
 
 ```ocaml
 let connection_service =
@@ -468,7 +468,7 @@ Session data is saved on server side in *Eliom references*.
 The following Eliom reference will count the number of visits of a user on a page:
 
 ```ocaml
-let%server count_ref =
+let count_ref =
   Eliom.Reference.eref
     ~scope:Eliom.Common.default_session_scope
     0 (* default value for everyone *)
@@ -482,7 +482,7 @@ let* () = Eliom.Reference.set count_ref (count + 1) in
 ```
 With function `Eliom.Reference.eref_from_fun`, you can create Eliom references without initial value. The initial value is computed for the session the first time you use it.
 
-An Eliom reference can be persistant (value saved on hard drive) or volatile (in memory).
+An Eliom reference can be persistent (value saved on hard drive) or volatile (in memory).
 
 ### Scopes
 
@@ -530,35 +530,41 @@ With Eliom, you just need to create new temporary services especially for one us
 
 To implement temporary services, we usually use pathless or attached services (see above). To avoid a memory leak, you can make them temporary using optional parameters of the service creation function (`?max_use` or `?timeout`).
 
+When such a service gives access to the data of one user, register it in the scope of the session, with `~scope:Eliom.Common.default_session_scope`: with the default scope (the whole site), anyone who knows its URL can use it.
+
 ## Internationalisation
 
 [Ocsigen i18n](https://github.com/ocsigen/ocsigen-i18n) is an internationalisation library for your OCaml programs.
 
-Create a .tsv file with, on each line, a key and the text in several languages:
+Create a .tsv file with, on each line, a key and the text in several languages, separated by tab characters:
 
 ```
-welcome_message Welcome everybody!        Bienvenue à tous !      Benvenuti a tutti !
+welcome_message	Welcome everybody!	Bienvenue à tous !	Benvenuti a tutti !
 ```
-and Ocsigen i18n will automatically generate functions like this one:
+and the `ocsigen-i18n` command (`ocsigen-i18n --languages en,fr,it < mysite_i18n.tsv > mysite_i18n.ml`) will automatically generate functions like this one:
 
 ```ocaml
-let%shared welcome_message ?(lang = get_language ()) () () =
-  match lang with
-  | En -> [txt "Welcome everybody!"]
-  | Fr -> [txt "Bienvenue à tous !"]
-  | It -> [txt "Benvenuti a tutti !"]
+module Tr = struct
+  let welcome_message ?(lang = get_language ()) () () =
+    match lang with
+    | En -> "Welcome everybody!"
+    | Fr -> "Bienvenue à tous !"
+    | It -> "Benvenuti a tutti !"
+end
 ```
 Ocsigen i18n also defines a syntax extension to use these functions:
 
 ```ocaml
-  Eliom.Content.Html.F.h1 [%i18n welcome_message]
+  Eliom.Content.Html.F.(h1 [txt [%i18n welcome_message]])
 ```
+The generated `get_language` reads a global reference, shared by all the users of the site: give the language of the current user as argument `~lang` (`[%i18n welcome_message ~lang]`).
+
 Ocsigen i18n offers many other features:
 
-- Text can be inserted as a TyXML node (as in the example above) or as a string (ex: `[%i18n S.welcome_message]`),
+- With option `--eliom`, it generates HTML nodes for client-server Eliom apps (see the [client-server programming guide](./basics.md)),
 - Text can be parametrizable, or contain holes (ex: `[%i18n welcome ~capitalize:true ~name:"William"]`)
 - .tsv file can be split into several modules
-Have a look at the [README file](https://github.com/ocsigen/ocsigen-i18n) to see the full documentation, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
+Have a look at [its documentation](https://ocsigen.org/ocsigen-i18n/latest/) to see all its features, and see examples in [Ocsigen Start's template](https://github.com/ocsigen/os_template/blob/master/lib/demo_i18n.eliom).
 
 ## Ocsigen Server
 

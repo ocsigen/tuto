@@ -6,7 +6,8 @@ with Ocsigen. Use it as your training plan or as a cheat sheet while programming
 Depending on your needs, you may not need to learn all this. Ocsigen is
 very flexible and can be used both for Web site programming (see
 {{!page-"basics-server"}this page}) or more complex client-server Web apps and
-their mobile counterparts.
+their mobile counterparts. If you do not write the server, read the
+{{!page-"basics-client"}Client-side only programming guide}.
 
 In parallel to the reading of that page,
 we recommend to generate your first {{!/ocsigen-start/page-index}Ocsigen Start} app to see

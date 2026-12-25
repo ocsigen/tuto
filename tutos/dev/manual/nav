@@ -7,7 +7,8 @@
  (section "Programmer's guide"
   (link "Introduction. Ocsigen: where to start?" intro.html intro)
   (link "Client-server application programming guide" basics.html basics)
-  (link "Server-side website programming guide" basics-server.html basics-server))
+  (link "Server-side website programming guide" basics-server.html basics-server)
+  (link "Client-side only programming guide" basics-client.html basics-client))
  (section "Main tutorials"
   (link "Install Ocsigen" /install)
   (link "Your first app in 5 minutes" start.html start)

@@ -59,6 +59,9 @@ some of the following chapters:
 It provides a wide overview of each main concept, with links to more detailed
 documentation.}
 {li If you want to start with a server-side only Web site, read {{!page-"basics-server"}Server-side website programming guide} instead.}
+{li If you want to write a program that runs only in the browser, for example
+because you do not control the server, read
+{{!page-"basics-client"}Client-side only programming guide}.}
 {li Then, a good starting point is this
 Ocsigen Start tutorial, {{!page-start}Your first app in 5 minutes},
 if you plan to build a client-server Web (and/or mobile) app.

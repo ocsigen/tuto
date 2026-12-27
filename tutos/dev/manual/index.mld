@@ -1,4 +1,4 @@
-@children_order intro basics basics-server start application tutowidgets how-to-register-session-data tutoreact interaction misc lwt html migration mobile custom-conf rest ocsipersist faq
+@children_order intro basics basics-server basics-client start application tutowidgets how-to-register-session-data tutoreact interaction misc lwt html migration mobile custom-conf rest ocsipersist faq
 
 {0 Ocsigen tutorial}
 
@@ -24,6 +24,7 @@ packages: {{!/eliom/page-index}Eliom},
 - {{!page-intro}Introduction. Ocsigen: where to start?}
 - {{!page-basics}Client-server application programming guide}
 - {{!page-"basics-server"}Server-side website programming guide}
+- {{!page-"basics-client"}Client-side only programming guide}
 
 {1 Main tutorials}
 

@@ -736,7 +736,7 @@ functions can cause the entire server to hang!} Remember:
 - Use cooperative database libraries (like PG'Ocaml for Lwt),
 - If you want to use a non-cooperative function, detach it in another
   preemptive thread using
-  {!Lwt_preemptive.detach},
+  {{!/lwt.unix/Lwt_preemptive.detach}[Lwt_preemptive.detach]},
 - If you want to launch a long-running computation, manually insert
   cooperation points using [Lwt.pause],
 - [Lwt.bind] does not introduce any cooperation point.
@@ -747,15 +747,15 @@ functions can cause the entire server to hang!} Remember:
 
 
 
-  Module {!Js_of_ocaml_lwt.Lwt_js_events}
+  Module {{!/js_of_ocaml-lwt/Js_of_ocaml_lwt.Lwt_js_events}[Js_of_ocaml_lwt.Lwt_js_events]}
   allows easily defining event listeners using Lwt.  For example,
-  {!Js_of_ocaml_lwt.Lwt_js_events.click} takes a
+  {{!/js_of_ocaml-lwt/Js_of_ocaml_lwt.Lwt_js_events.click}[Js_of_ocaml_lwt.Lwt_js_events.click]} takes a
   DOM element and returns an Lwt thread that will wait until a click
   occurs on this element.
 
   Functions with an ending "s"
-  ({!Js_of_ocaml_lwt.Lwt_js_events.clicks},
-  {!Js_of_ocaml_lwt.Lwt_js_events.mousedowns}, ...) start again waiting after the
+  ({{!/js_of_ocaml-lwt/Js_of_ocaml_lwt.Lwt_js_events.clicks}[Js_of_ocaml_lwt.Lwt_js_events.clicks]},
+  {{!/js_of_ocaml-lwt/Js_of_ocaml_lwt.Lwt_js_events.mousedowns}[Js_of_ocaml_lwt.Lwt_js_events.mousedowns]}, ...) start again waiting after the
   handler terminates.
 
   {!Lwt.pick} behaves as the first thread
@@ -850,21 +850,21 @@ lines are drawn on both windows.
   (or {!Os.Notif}
   if you are using Ocsigen Start) provides a very simple way to send messages to
   clients. It's probably the solution you will use most of the times.
-- You can use {!Eliom.Bus.t} instead, as in this example, in the particular case
+- You can use {!Eliom.Bus.type-t} instead, as in this example, in the particular case
   when you need to broadcast data to all connected clients. Buses are
   broadcasting channels where
-  client and server can participate (see also {!Eliom.Bus.t} in the client
+  client and server can participate (see also {!Eliom.Bus.type-t} in the client
   API).
 - {!Eliom.Eliom_react} allows sending
   {{:http://erratique.ch/software/react/doc/React}React events} from
   the server to the client, and conversely.
-- {!Eliom.Comet.Channel.t} are one-way communication channels
+- {!Eliom.Comet.Channel.type-t} are one-way communication channels
   allowing finer-grained control. It allows sending {!Lwt_stream} to the client.
   [Eliom.Eliom_react] and [Eliom.Bus] are implemented over
   [Eliom.Comet].
 
   It is possible to control the idle behaviour with module
-  {!Eliom.Comet.Configuration}.
+  {{!/eliom.client/Eliom.Comet.Configuration}[Eliom.Comet.Configuration]}.
 
 {%wodoc:end%}
 

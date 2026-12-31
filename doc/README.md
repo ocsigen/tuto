@@ -31,10 +31,14 @@ tutorials for the stable releases and the one describing upcoming features).
   `{!/eliom/server/services/page-types}` or `{!Eliom.Service.create}`. ocaml.org
   resolves them with the packages and libraries listed in `odoc-config.sexp`;
   wodoc turns them into links to the docs of these projects on ocsigen.org.
-- odoc does not reach the values of a client library whose root module has the
-  same name as the server one, such as `{!Eliom.Client.onload}`
-  ([ocaml/odoc#1450](https://github.com/ocaml/odoc/issues/1450)). These
-  references are shown as code, without a link.
+- wodoc links to the server library, unless the reference names another one.
+  For what exists on the client only, name the client library, and give a label:
+  `{{!/eliom.client/Eliom.Client.onload}[Eliom.Client.onload]}`. ocaml.org shows
+  such a value as code, without a link, because odoc does not reach the values
+  of a client library whose root module has the same name as the server one
+  ([ocaml/odoc#1450](https://github.com/ocaml/odoc/issues/1450)).
+- Tag the types, as in `{!Eliom.Bus.type-t}`: wodoc takes a lowercase name for a
+  value.
 - Show an image with `{{image!files/screenshots/start1.png}Ocsigen Start}`. The
   file goes under `files/`, and must be installed by the `install` stanza of
   `tutos/<latest>/manual/dune` to appear on ocaml.org. Link to a file of `files/`

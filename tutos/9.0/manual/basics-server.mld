@@ -558,7 +558,7 @@ links or forms towards external Web sites as if they were Eliom services.
 Use service {{!Eliom.Service.static_dir}(Eliom.Service.static_dir ())}
 to create links towards static files (see example below for images).
 
-Use service {!Eliom.Service.reload_action} and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call {!Os.Lib.reload} to reload the page without stopping the client-side program, or [Eliom.Client.exit_to ~service:Eliom.Service.reload_action () ()] to load it again from scratch and restart the client-side program.
+Use service {!Eliom.Service.reload_action} and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call {{!/ocsigen-start.client/Os.Lib.reload}[Os.Lib.reload]} to reload the page without stopping the client-side program, or [Eliom.Client.exit_to ~service:Eliom.Service.reload_action () ()] to load it again from scratch and restart the client-side program.
 
 {{!/eliom/server/services/page-types}Full documentation about services}, {{!page-interaction}a tutorial about traditional service based Web programming}, API documentation of modules {!Eliom.Service} and {!Eliom.Registration}.
 

@@ -378,7 +378,7 @@ let%server () =
        div [slider]])
 ]}
 
-The function registered by {!Eliom.Client.onunload} will be called when
+The function registered by {{!/eliom.client/Eliom.Client.onunload}[Eliom.Client.onunload]} will be called when
 the page changes inside the application: the client-side program keeps
 running, so we stop the loops of the previous drawing.
 

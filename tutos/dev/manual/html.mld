@@ -137,7 +137,7 @@ inserted twice in a page.
 {2 Manip}
 
 Module
-{!Eliom.Content.Html.Manip}
+{{!/eliom.client/Eliom.Content.Html.Manip}[Eliom.Content.Html.Manip]}
 makes it possible to manipulate OCaml nodes without conversions
 (add them in a page, replace a node, add as child of another node,
 add a class, etc.).

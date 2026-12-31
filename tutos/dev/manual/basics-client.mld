@@ -26,15 +26,11 @@ published as static files.
 {%wodoc:end%}
 
 {t
- | {b You want to...} | {b Library} | {b Size} |
- | build HTML and react to events | [js_of_ocaml-tyxml], [js_of_ocaml-lwt] | 60 kB |
- | ... with Eliom's tools: change the page easily, call Web APIs with typed parameters, write several pages | [eliom.client] | 130 to 140 kB |
- | ... with ready-made widgets | [ocsigen-toolkit.client] | 170 to 190 kB |
+ | {b You want to...} | {b Library} |
+ | build HTML and react to events | [js_of_ocaml-tyxml], [js_of_ocaml-lwt] |
+ | ... with Eliom's tools: change the page easily, call Web APIs with typed parameters, write several pages | [eliom.client] |
+ | ... with ready-made widgets | [ocsigen-toolkit.client] |
 }
-
-The sizes are those of small programs, compiled to JavaScript in release mode
-and compressed with gzip. They include the OCaml runtime and the standard
-library.
 
 This guide assumes that you know the {e OCaml} language and the basics of
 {e Lwt}, the concurrent programming library (read this
@@ -44,9 +40,6 @@ This guide assumes that you know the {e OCaml} language and the basics of
 The repository
 {{:https://github.com/ocsigen/client-only-examples}client-only-examples}
 contains more than twenty small programs on the same subjects, ready to compile.
-
-{b Note:} from section {{!section:eliom_html}Eliom's HTML} on, you need the
-development version of Eliom.
 
 {%wodoc:end%}
 
@@ -506,10 +499,10 @@ disable a button, append a line, move an element during a drag.
 {%wodoc:end%}
 
 Eliom is a client-server framework, but its client library also works in a page
-that was not sent by an Eliom server. This is the {e standalone mode}. Until it
-is released, install the development version:
+that was not sent by an Eliom server. This is the {e standalone mode}. Install
+Eliom:
 {v
-opam pin add eliom https://github.com/ocsigen/eliom.git
+opam install eliom
 v}
 
 There is nothing to configure. Start a new program, with [eliom.client] as
@@ -549,9 +542,7 @@ What changes:
 The sections above remain valid: [To_dom.of_button] and the other functions
 give you a DOM node for [Lwt_js_events], and signals are the same.
 
-A program that uses Eliom is about twice as big as the previous ones. It is
-worth it if you need one of the next sections: widgets, typed calls to Web
-APIs, or several pages. Read more in the manual, about
+Read more in the manual about
 {{!/eliom/clientserver/page-html}HTML with Eliom} and the
 {{!/eliom/clientserver/page-standalone}standalone mode}.
 

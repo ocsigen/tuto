@@ -331,7 +331,7 @@ let start_drawing name image canvas slider =
   ]
 ]}
 
-The function registered by {!Eliom_service.onunload} will be called when
+The function registered by {{!/eliom.client/Eliom_client.onunload}[Eliom_client.onunload]} will be called when
 the page change inside the application.
 
 And we finally register the service sending a drawing:

@@ -817,10 +817,10 @@ lines are drawn on both windows.
   (or {!Os_notif}
   if you are using Ocsigen Start) provides a very simple way to send messages to
   clients. It's probably the solution you will use most of the times.
-- You can use {!Eliom_bus.t} instead, as in this example, in the particular case
+- You can use {!Eliom_bus.type-t} instead, as in this example, in the particular case
   when you need to broadcast data to all connected clients. Buses are
   broadcasting channels where
-  client and server can participate (see also {!Eliom_bus.t} in the client
+  client and server can participate (see also {!Eliom_bus.type-t} in the client
   API).
 - {!module
   Eliom_react} allows sending
@@ -832,8 +832,8 @@ lines are drawn on both windows.
   [Eliom_react] and [Eliom_bus] are implemented over
   [Eliom_comet].
 
-  It is possible to control the idle behaviour with module {!module
-  Eliom_comet.Configuration}.
+  It is possible to control the idle behaviour with module
+  {{!/eliom.client/Eliom_comet.Configuration}[Eliom_comet.Configuration]}.
 
 {%wodoc:end%}
 
@@ -947,7 +947,7 @@ let%client init_client ~cp_sig () =
 ]}
 
 Finally, we need to add a stylesheet in the headers of our page
-with function {!Eliom_tools.D.css_link}:
+with function {!Eliom_content.Html.D.css_link}:
 
 {%wodoc:@ class=server%}
 {@ocaml[

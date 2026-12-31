@@ -201,7 +201,7 @@ let clear () =
 JavaScript strings and OCaml strings have different types: [Js.string] converts
 an OCaml string to a JavaScript string, and [Js.to_string] does the opposite.
 The types of the browser's objects are in module
-{!Js_of_ocaml.Dom_html}.
+{{:https://ocsigen.org/js_of_ocaml/dev/js_of_ocaml/Js_of_ocaml/Dom_html/index.html}[Js_of_ocaml.Dom_html]}.
 
 {%wodoc:end%}
 
@@ -235,11 +235,12 @@ let counter =
 Handlers become hard to follow when an interaction has several steps: each
 handler must find out, from global variables, what happened before it.
 
-Module {!Js_of_ocaml_lwt.Lwt_js_events} takes another point of view: an event
-is something that you {e wait for}. For each event, it has a function that
-returns a promise. For example, [click elt] completes at the next click on
-[elt], with the event as its value. A sequence of events is then a sequence
-of instructions:
+Module
+{{:https://ocsigen.org/js_of_ocaml/dev/js_of_ocaml-lwt/Js_of_ocaml_lwt/Lwt_js_events/index.html}[Js_of_ocaml_lwt.Lwt_js_events]}
+takes another point of view: an event is something that you {e wait for}. For
+each event, it has a function that returns a promise. For example, [click elt]
+completes at the next click on [elt], with the event as its value. A sequence of
+events is then a sequence of instructions:
 
 {@ocaml[
 open Js_of_ocaml_lwt
@@ -619,15 +620,15 @@ Here are the main widgets. The examples show how to use each of them:
 
 {t
  | {b Widgets} | {b Use} |
- | {!Ot.Popup}, {!Ot.Tip} | modal windows, questions, tooltips |
- | {!Ot.Spinner} | content that takes time |
- | {!Ot.Form}, {!Ot.Toggle}, {!Ot.Range} | inputs with signals, password field |
- | {!Ot.Calendar}, {!Ot.Time_picker}, {!Ot.Color_picker} | date, time and colour |
- | {!Ot.Carousel} | pages that you swipe, with bullets and buttons |
- | {!Ot.Drawer}, {!Ot.Tongue} | side menu, panel that slides from a side of the screen |
- | {!Ot.Pulltorefresh} | pull a list down to refresh it |
- | {!Ot.Picture_uploader} | choose, preview and crop a picture |
- | {!Ot.Page_transition} | animation between two pages |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Popup/index.html}[Ot.Popup]}, {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Tip/index.html}[Ot.Tip]} | modal windows, questions, tooltips |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Spinner/index.html}[Ot.Spinner]} | content that takes time |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Form/index.html}[Ot.Form]}, {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Toggle/index.html}[Ot.Toggle]}, {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Range/index.html}[Ot.Range]} | inputs with signals, password field |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Calendar/index.html}[Ot.Calendar]}, {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Time_picker/index.html}[Ot.Time_picker]}, {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Color_picker/index.html}[Ot.Color_picker]} | date, time and colour |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Carousel/index.html}[Ot.Carousel]} | pages that you swipe, with bullets and buttons |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Drawer/index.html}[Ot.Drawer]}, {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Tongue/index.html}[Ot.Tongue]} | side menu, panel that slides from a side of the screen |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Pulltorefresh/index.html}[Ot.Pulltorefresh]} | pull a list down to refresh it |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Picture_uploader/index.html}[Ot.Picture_uploader]} | choose, preview and crop a picture |
+ | {{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Page_transition/index.html}[Ot.Page_transition]} | animation between two pages |
 }
 
 {%wodoc:end%}
@@ -638,8 +639,9 @@ Here are the main widgets. The examples show how to use each of them:
 {%wodoc:end%}
 
 In Eliom, a {e service} is a typed description of a URL and its parameters.
-{!Eliom.Service.extern} describes a service of another server. Here, the
-search page of a Web site, with one parameter [q]:
+{{:https://ocsigen.org/eliom/dev/eliom.client/Eliom/Service/index.html#val-extern}[Eliom.Service.extern]}
+describes a service of another server. Here, the search page of a Web site, with
+one parameter [q]:
 
 {@ocaml[
 let search =
@@ -887,8 +889,9 @@ let on_key f =
       Eliom.Client.onunload (fun () -> Lwt.cancel loop))
 ]}
 
-For an animation between the pages, see {!Ot.Page_transition} and example
-[21-ot-page-transition].
+For an animation between the pages, see
+{{:https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Page_transition/index.html}[Ot.Page_transition]}
+and example [21-ot-page-transition].
 
 {%wodoc:end%}
 

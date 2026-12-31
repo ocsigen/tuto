@@ -22,6 +22,7 @@ Ocsigen originates from a research project by the CNRS, Université Paris Cité 
 
 - Chapter [Client-server application programming guide](./basics.md) can be used as your training plan. It provides a wide overview of each main concept, with links to more detailed documentation.
 - If you want to start with a server-side only Web site, read [Server-side website programming guide](./basics-server.md) instead.
+- If you want to write a program that runs only in the browser, for example because you do not control the server, read [Client-side only programming guide](./basics-client.md).
 - Then, a good starting point is this Ocsigen Start tutorial, [Your first app in 5 minutes](./start.md), if you plan to build a client-server Web (and/or mobile) app. It will help you to build your first app very quickly, with many code samples to study.
 - If you are fluent in OCaml and want a quick introduction to client-server Web programming with Eliom, read tutorial [Mini-tutorial: client-server widgets](./tutowidgets.md). It illustrates the client-server syntax with an example, and is a good starting point for understanding Eliom's client-server features.
 - If you want a full step-by-step tutorial on how to write a client-server Web application, read tutorial [Writing a client/server Eliom application](./application.md). It describes step by step how to write a client/server [collaborative drawing application](https://ocsigen.org/graffiti/). You will learn, from the very beginning, how to:

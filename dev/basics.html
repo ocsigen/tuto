@@ -42,6 +42,7 @@
     <p data-wodoc-page="ocsigenserver"><a href="/ocsigenserver/">Server</a></p>
     <p data-wodoc-page="lwt"><a href="/lwt/">Lwt</a></p>
     <p data-wodoc-page="tyxml"><a href="/tyxml/">Tyxml</a></p>
+    <p data-wodoc-page="ocsigen-toolkit"><a href="/ocsigen-toolkit/">Toolkit</a></p>
     <p data-wodoc-page="ocsigen-start"><a href="/ocsigen-start/">Start</a></p>
   </div>
 
@@ -100,6 +101,7 @@
 <li class="ml3" data-wodoc-page="intro.html"><a href="./intro.html">Introduction. Ocsigen: where to start?</a></li>
 <li class="ml3 current" data-wodoc-page="basics.html"><a href="./basics.html">Client-server application programming guide</a></li>
 <li class="ml3" data-wodoc-page="basics-server.html"><a href="./basics-server.html">Server-side website programming guide</a></li>
+<li class="ml3" data-wodoc-page="basics-client.html"><a href="./basics-client.html">Client-side only programming guide</a></li>
 </ul>
 <h3>Main tutorials</h3>
 <ul class="api-section">
@@ -162,6 +164,7 @@
 <li class="ml3" data-wodoc-page="intro.html"><a href="./intro.html">Introduction. Ocsigen: where to start?</a></li>
 <li class="ml3 current" data-wodoc-page="basics.html"><a href="./basics.html">Client-server application programming guide</a></li>
 <li class="ml3" data-wodoc-page="basics-server.html"><a href="./basics-server.html">Server-side website programming guide</a></li>
+<li class="ml3" data-wodoc-page="basics-client.html"><a href="./basics-client.html">Client-side only programming guide</a></li>
 </ul>
 <h3>Main tutorials</h3>
 <ul class="api-section">
@@ -200,7 +203,7 @@
       </nav>
       <article class="rightcol">
         
-        <h1 id="client-server-application-programming-guide">Client-server application programming guide</h1><p>This page describes the main concepts you need to master to become fully operational with Ocsigen. Use it as your training plan or as a cheat sheet while programming.</p><p>Depending on your needs, you may not need to learn all this. Ocsigen is very flexible and can be used both for Web site programming (see <a href="basics-server.html" title="basics-server">this page</a>) or more complex client-server Web apps and their mobile counterparts.</p><p>In parallel to the reading of that page, we recommend to generate your first <a href="./../../ocsigen-start/dev/index.html">Ocsigen Start</a> app to see running examples of all these concepts (see <a href="start.html" title="start">that page</a>).</p><div class="quickstart-block"><p><b>Too long; didn't read? Get your first app running in 3 minutes:</b></p><pre>opam install ocsigen-start
+        <h1 id="client-server-application-programming-guide">Client-server application programming guide</h1><p>This page describes the main concepts you need to master to become fully operational with Ocsigen. Use it as your training plan or as a cheat sheet while programming.</p><p>Depending on your needs, you may not need to learn all this. Ocsigen is very flexible and can be used both for Web site programming (see <a href="basics-server.html" title="basics-server">this page</a>) or more complex client-server Web apps and their mobile counterparts. If you do not write the server, read the <a href="basics-client.html" title="basics-client">Client-side only programming guide</a>.</p><p>In parallel to the reading of that page, we recommend to generate your first <a href="./../../ocsigen-start/dev/index.html">Ocsigen Start</a> app to see running examples of all these concepts (see <a href="start.html" title="start">that page</a>).</p><div class="quickstart-block"><p><b>Too long; didn't read? Get your first app running in 3 minutes:</b></p><pre>opam install ocsigen-start
 eliom-distillery -name myapp -template os
 cd myapp
 make db-init &amp;&amp; make db-create &amp;&amp; make db-update

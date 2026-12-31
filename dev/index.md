@@ -11,6 +11,7 @@ The reference manuals and APIs of these libraries are in their own packages: `El
 - [Introduction. Ocsigen: where to start?](./intro.md)
 - [Client-server application programming guide](./basics.md)
 - [Server-side website programming guide](./basics-server.md)
+- [Client-side only programming guide](./basics-client.md)
 
 ## Main tutorials
 

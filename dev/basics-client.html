@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Client-side only programming guide — Tutorial</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/ocsigen-odoc.css"/>
+  <link rel="alternate" type="text/markdown" href="./basics-client.md"/>
+  <script src="./highlight.pack.js"></script>
+  <script src="./wodoc-highlight.js"></script>
+</head>
+<body class="wodoc-page wodoc-doc wodoc-project-tuto">
+  <!-- Shared site menu — THE single source of truth for the header, top menu and
+     drawer of EVERY Ocsigen doc page (vitrine + all projects). Canonical copy
+     lives here in ocsigen.github.io; each project's build fetches it. Injected
+     by `wodoc assemble --menu`. Holes filled by the tool (braces omitted here so
+     this comment is not itself rewritten by the hole-filler):
+       subproject  the sub-project name shown next to the Ocsigen logo
+                   (empty on the vitrine), via --subproject
+       leftnav     the project's left navigation, expanded into BOTH the mobile
+                   drawer (below) and the left column (in the page template),
+                   via --leftnav
+     The current entry is highlighted by adding the `current` class to the
+     element carrying data-wodoc-page=<id>: --current on the vitrine (page id),
+     --menu-current in a project (the project id). Nothing is hardcoded here, so
+     this file is the ONLY place the menu is defined.
+
+     Links are the FINAL site paths (/<project>/, /<page>): the target layout
+     where each project is served at ocsigen.org/<project>/ — no transitional
+     /wodoc/ prefix. -->
+<div class="page-header">
+  <p class="logo-ocsigen"><a href="/"><img src="/img/ocsigen-white.svg" alt="Ocsigen"/></a></p>
+  <p class="logo-subproject">Tutorial</p>
+
+  <div class="mainmenu">
+    <p class="mainmenu-home" data-wodoc-page="githubio"><a href="/">Home</a></p>
+    <p class="mainmenu-doc current" data-wodoc-page="tuto"><a href="/tuto/">Doc</a></p>
+    <p class="mainmenu-blog" data-wodoc-page="blog"><a href="/blog/">Blog</a></p>
+    <p data-wodoc-page="eliom"><a href="/eliom/">Eliom</a></p>
+    <p data-wodoc-page="js_of_ocaml"><a href="/js_of_ocaml/">Js_of_ocaml</a></p>
+    <p data-wodoc-page="ocsigenserver"><a href="/ocsigenserver/">Server</a></p>
+    <p data-wodoc-page="lwt"><a href="/lwt/">Lwt</a></p>
+    <p data-wodoc-page="tyxml"><a href="/tyxml/">Tyxml</a></p>
+    <p data-wodoc-page="ocsigen-toolkit"><a href="/ocsigen-toolkit/">Toolkit</a></p>
+    <p data-wodoc-page="ocsigen-start"><a href="/ocsigen-start/">Start</a></p>
+  </div>
+
+  <form id="googlesearch" action="https://google.com/search">
+    <input name="q" id="gsearch-box" placeholder="Search using Google"/>
+    <label for="gsearch-box"><img src="/img/search.svg" alt="" id="gsearch-icon"/></label>
+    <input type="submit" id="gsearch-submit" onclick="document.getElementById('gsearch-box').value += ' site:ocsigen.org';"/>
+  </form>
+
+  <aside class="how-drawer">
+    <input id="how-drawer-toggle" type="checkbox"/>
+    <label for="how-drawer-toggle" id="how-drawer-label"><span class="how-drawer-icon"></span></label>
+    <nav class="how-drawer-content">
+      <ul class="drawermainmenu">
+        <li class="drawermainmenu-home" data-wodoc-page="githubio"><a href="/">Home</a></li>
+        <li class="drawermainmenu-doc current" data-wodoc-page="tuto"><a href="/tuto/">Doc</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="eliom"><a href="/eliom/">Eliom</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="js_of_ocaml"><a href="/js_of_ocaml/">Js_of_ocaml</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="ocsigenserver"><a href="/ocsigenserver/">Server</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="lwt"><a href="/lwt/">Lwt</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="tyxml"><a href="/tyxml/">Tyxml</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="ocsigen-toolkit"><a href="/ocsigen-toolkit/">Toolkit</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="ocsigen-start"><a href="/ocsigen-start/">Start</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="ocsipersist"><a href="/ocsipersist/">Ocsipersist</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="reactiveData"><a href="/reactiveData/">ReactiveData</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="ocsigen-i18n"><a href="/ocsigen-i18n/">i18n</a></li>
+        <li class="drawermainmenu-project" data-wodoc-page="wodoc"><a href="/wodoc/">Wodoc</a></li>
+        <li class="drawermainmenu-page" data-wodoc-page="projects"><a href="/projects">Other projects</a></li>
+        <li class="drawermainmenu-page" data-wodoc-page="papers"><a href="/papers">Research papers</a></li>
+        <li class="drawermainmenu-page" data-wodoc-page="credits"><a href="/credits">Who does Ocsigen?</a></li>
+        <li class="drawermainmenu-page" data-wodoc-page="contributing"><a href="/contributing">Contributing</a></li>
+        <li class="drawermainmenu-page" data-wodoc-page="blog"><a href="/blog/">Blog</a></li>
+        <li class="drawermainmenu-page" data-wodoc-page="install"><a href="/install">Installation</a></li>
+        <li class="drawermainmenu-page"><a href="https://github.com/ocsigen">Source code</a></li>
+      </ul>
+      <!-- On mobile the left column is hidden; its menu lives here in the burger
+           (.how-doctree, shown only on narrow screens), as the old site did.
+           Empty on the vitrine; the leftnav hole is filled (with the same
+           fragment as the left column) only on project pages. -->
+      <nav class="how-doctree"><div class="docversion">
+  <label>Version:
+    <select class="wodoc-version" onchange="wodocVersion(this.value)">
+      <option value="dev">dev</option>
+      <option value="latest">9.0 (latest)</option>
+      <option value="8.0">8.0</option>
+    </select>
+  </label>
+</div>
+<div class="page-toc">
+  <h3>On this page</h3>
+  <nav class="odoc-toc odoc-local-toc"><ul><li><a href="#what-do-i-need?">What do I need?</a></li><li><a href="#first">A first program</a><ul><li><a href="#webassembly">WebAssembly</a></li></ul></li><li><a href="#html">Typed HTML</a><ul><li><a href="#from-tyxml-to-the-dom">From TyXML to the DOM</a></li></ul></li><li><a href="#events">Events</a><ul><li><a href="#handlers-as-attributes">Handlers as attributes</a></li><li><a href="#events-as-promises:-lwt_js_events">Events as promises: Lwt_js_events</a></li><li><a href="#loops">Loops</a></li><li><a href="#the-first-event-wins:-lwt.pick">The first event wins: Lwt.pick</a></li></ul></li><li><a href="#reactive">Reactive programming</a><ul><li><a href="#reactive-lists">Reactive lists</a></li><li><a href="#data-in-signals,-not-html">Data in signals, not HTML</a></li><li><a href="#signals-or-direct-changes?">Signals or direct changes?</a></li></ul></li><li><a href="#eliom_html">Eliom's HTML</a></li><li><a href="#widgets">Widgets: Ocsigen Toolkit</a></li><li><a href="#api">Calling a Web API</a><ul><li><a href="#requests">Requests</a></li><li><a href="#sending-json,-and-headers">Sending JSON, and headers</a></li><li><a href="#errors">Errors</a></li><li><a href="#what-the-browser-allows">What the browser allows</a></li></ul></li><li><a href="#pages">Several pages</a><ul><li><a href="#code-that-runs-with-a-page">Code that runs with a page</a></li></ul></li><li><a href="#complete">A complete application</a></li><li><a href="#deploy">Putting it online</a><ul><li><a href="#applications-with-several-pages">Applications with several pages</a></li></ul></li><li><a href="#going-further">Going further</a></li></ul></nav>
+</div>
+<nav class="api-nav manual-nav">
+<h3>Programmer&#x27;s guide</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="intro.html"><a href="./intro.html">Introduction. Ocsigen: where to start?</a></li>
+<li class="ml3" data-wodoc-page="basics.html"><a href="./basics.html">Client-server application programming guide</a></li>
+<li class="ml3" data-wodoc-page="basics-server.html"><a href="./basics-server.html">Server-side website programming guide</a></li>
+<li class="ml3 current" data-wodoc-page="basics-client.html"><a href="./basics-client.html">Client-side only programming guide</a></li>
+</ul>
+<h3>Main tutorials</h3>
+<ul class="api-section">
+<li class="ml3"><a href="/install">Install Ocsigen</a></li>
+<li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
+<li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
+<li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
+<li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
+<li class="ml3" data-wodoc-page="tutoreact.html"><a href="./tutoreact.html">Reactive client-server Web applications</a></li>
+<li class="ml3" data-wodoc-page="interaction.html"><a href="./interaction.html">Service based Web programming</a></li>
+<li class="ml3" data-wodoc-page="misc.html"><a href="./misc.html">Mixing traditional Web interaction with client-server app</a></li>
+</ul>
+<h3>5-minute tutorials</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="lwt.html"><a href="./lwt.html">Lwt</a></li>
+<li class="ml3" data-wodoc-page="html.html"><a href="./html.html">HTML</a></li>
+</ul>
+<h3>Migration</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="migration.html"><a href="./migration.html">Migrating to new module names (compat packages)</a></li>
+</ul>
+<h3>Other tutorials: miscellaneous features</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="mobile.html"><a href="./mobile.html">Mobile applications with Ocsigen</a></li>
+<li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
+<li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
+<li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
+</ul>
+<h3>How-to</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="faq.html"><a href="./faq.html">How do I…? Questions and answers</a></li>
+</ul>
+</nav>
+</nav>
+    </nav>
+  </aside>
+</div>
+
+
+  <div class="project-page">
+    <div class="twocols">
+      <nav class="leftcol">
+        <div class="docversion">
+  <label>Version:
+    <select class="wodoc-version" onchange="wodocVersion(this.value)">
+      <option value="dev">dev</option>
+      <option value="latest">9.0 (latest)</option>
+      <option value="8.0">8.0</option>
+    </select>
+  </label>
+</div>
+<div class="page-toc">
+  <h3>On this page</h3>
+  <nav class="odoc-toc odoc-local-toc"><ul><li><a href="#what-do-i-need?">What do I need?</a></li><li><a href="#first">A first program</a><ul><li><a href="#webassembly">WebAssembly</a></li></ul></li><li><a href="#html">Typed HTML</a><ul><li><a href="#from-tyxml-to-the-dom">From TyXML to the DOM</a></li></ul></li><li><a href="#events">Events</a><ul><li><a href="#handlers-as-attributes">Handlers as attributes</a></li><li><a href="#events-as-promises:-lwt_js_events">Events as promises: Lwt_js_events</a></li><li><a href="#loops">Loops</a></li><li><a href="#the-first-event-wins:-lwt.pick">The first event wins: Lwt.pick</a></li></ul></li><li><a href="#reactive">Reactive programming</a><ul><li><a href="#reactive-lists">Reactive lists</a></li><li><a href="#data-in-signals,-not-html">Data in signals, not HTML</a></li><li><a href="#signals-or-direct-changes?">Signals or direct changes?</a></li></ul></li><li><a href="#eliom_html">Eliom's HTML</a></li><li><a href="#widgets">Widgets: Ocsigen Toolkit</a></li><li><a href="#api">Calling a Web API</a><ul><li><a href="#requests">Requests</a></li><li><a href="#sending-json,-and-headers">Sending JSON, and headers</a></li><li><a href="#errors">Errors</a></li><li><a href="#what-the-browser-allows">What the browser allows</a></li></ul></li><li><a href="#pages">Several pages</a><ul><li><a href="#code-that-runs-with-a-page">Code that runs with a page</a></li></ul></li><li><a href="#complete">A complete application</a></li><li><a href="#deploy">Putting it online</a><ul><li><a href="#applications-with-several-pages">Applications with several pages</a></li></ul></li><li><a href="#going-further">Going further</a></li></ul></nav>
+</div>
+<nav class="api-nav manual-nav">
+<h3>Programmer&#x27;s guide</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="intro.html"><a href="./intro.html">Introduction. Ocsigen: where to start?</a></li>
+<li class="ml3" data-wodoc-page="basics.html"><a href="./basics.html">Client-server application programming guide</a></li>
+<li class="ml3" data-wodoc-page="basics-server.html"><a href="./basics-server.html">Server-side website programming guide</a></li>
+<li class="ml3 current" data-wodoc-page="basics-client.html"><a href="./basics-client.html">Client-side only programming guide</a></li>
+</ul>
+<h3>Main tutorials</h3>
+<ul class="api-section">
+<li class="ml3"><a href="/install">Install Ocsigen</a></li>
+<li class="ml3" data-wodoc-page="start.html"><a href="./start.html">Your first app in 5 minutes</a></li>
+<li class="ml3" data-wodoc-page="application.html"><a href="./application.html">Client/server application: Graffiti</a></li>
+<li class="ml3" data-wodoc-page="tutowidgets.html"><a href="./tutowidgets.html">Eliom apps basics: writing client-server widgets</a></li>
+<li class="ml3" data-wodoc-page="how-to-register-session-data.html"><a href="./how-to-register-session-data.html">Session data: Eliom references</a></li>
+<li class="ml3" data-wodoc-page="tutoreact.html"><a href="./tutoreact.html">Reactive client-server Web applications</a></li>
+<li class="ml3" data-wodoc-page="interaction.html"><a href="./interaction.html">Service based Web programming</a></li>
+<li class="ml3" data-wodoc-page="misc.html"><a href="./misc.html">Mixing traditional Web interaction with client-server app</a></li>
+</ul>
+<h3>5-minute tutorials</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="lwt.html"><a href="./lwt.html">Lwt</a></li>
+<li class="ml3" data-wodoc-page="html.html"><a href="./html.html">HTML</a></li>
+</ul>
+<h3>Migration</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="migration.html"><a href="./migration.html">Migrating to new module names (compat packages)</a></li>
+</ul>
+<h3>Other tutorials: miscellaneous features</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="mobile.html"><a href="./mobile.html">Mobile applications with Ocsigen</a></li>
+<li class="ml3" data-wodoc-page="custom-conf.html"><a href="./custom-conf.html">Custom configuration</a></li>
+<li class="ml3" data-wodoc-page="rest.html"><a href="./rest.html">RESTful JSON API</a></li>
+<li class="ml3" data-wodoc-page="ocsipersist.html"><a href="./ocsipersist.html">Persistent tables with Ocsipersist</a></li>
+<li class="ml3"><a href="/talks/tutochat.html">Chat app tutorial (older Eliom)</a></li>
+</ul>
+<h3>How-to</h3>
+<ul class="api-section">
+<li class="ml3" data-wodoc-page="faq.html"><a href="./faq.html">How do I…? Questions and answers</a></li>
+</ul>
+</nav>
+
+      </nav>
+      <article class="rightcol">
+        
+        <h1 id="client-side-only-programming-guide">Client-side only programming guide</h1><p>You can write a Web application entirely in OCaml without writing its server: a page that calls the Web API of somebody else, a tool that runs in the browser, a game, a widget in an existing Web site... Such a program is compiled to JavaScript or WebAssembly, and it can be hosted as static files by any Web server.</p><p>This page shows how to do this with the libraries of the Ocsigen project. You can use them one by one, from typed HTML alone to a complete application with several pages.</p><p>If you also write the server, read the <a href="basics.html" title="basics">Client-server application programming guide</a> instead: with Eliom, client and server can be one single program. Most of what you will learn here remains true there.</p><section class="docblock"><header>
+<h2 id="what-do-i-need?">What do I need?</h2></header><table class="odoc-table"><tr><td><p><b>You want to...</b></p></td><td><p><b>Library</b></p></td><td><p><b>Size</b></p></td></tr><tr><td><p>build HTML and react to events</p></td><td><p><code>js_of_ocaml-tyxml</code>, <code>js_of_ocaml-lwt</code></p></td><td><p>60 kB</p></td></tr><tr><td><p>... with Eliom's tools: change the page easily, call Web APIs with typed parameters, write several pages</p></td><td><p><code>eliom.client</code></p></td><td><p>130 to 140 kB</p></td></tr><tr><td><p>... with ready-made widgets</p></td><td><p><code>ocsigen-toolkit.client</code></p></td><td><p>170 to 190 kB</p></td></tr></table><p>The sizes are those of small programs, compiled to JavaScript in release mode and compressed with gzip. They include the OCaml runtime and the standard library.</p><p>This guide assumes that you know the <em>OCaml</em> language and the basics of <em>Lwt</em>, the concurrent programming library (read this <a href="lwt.html" title="lwt">short tutorial</a>). It uses the operators of <code>Lwt.Syntax</code>: <code>let* x = p in e</code> waits for the result <code>x</code> of promise <code>p</code>, and then runs <code>e</code>.</p><p>The repository <a href="https://github.com/ocsigen/client-only-examples">client-only-examples</a> contains more than twenty small programs on the same subjects, ready to compile.</p><p><b>Note:</b> from section <a href="#eliom_html" title="eliom_html">Eliom's HTML</a> on, you need the development version of Eliom.</p></section><section class="docblock"><header><h2 id="first">A first program</h2></header><p>Install the compiler and the libraries of the first sections:</p><pre>opam install dune js_of_ocaml-compiler js_of_ocaml-ppx js_of_ocaml-lwt js_of_ocaml-tyxml</pre><p>Create a directory with four files. First, <code>dune-project</code>:</p><pre>(lang dune 3.17)</pre><p>File <code>dune</code> asks for JavaScript instead of a native program, and copies the HTML page next to it. The <code>flags</code> line allows unused definitions, record fields and <code>open</code>s, which dune refuses by default. This is convenient while you try the examples of this page:</p><pre>(executable
+ (name main)
+ (modes js)
+ (flags (:standard -w -32-33-69))
+ (preprocess (pps js_of_ocaml-ppx))
+ (libraries js_of_ocaml js_of_ocaml-lwt js_of_ocaml-tyxml))
+
+(alias
+ (name default)
+ (deps index.html main.bc.js))</pre><p>File <code>index.html</code> is almost empty, since the program creates the content:</p><pre class="language-html"><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;
+    &lt;meta charset=&quot;utf-8&quot;&gt;
+    &lt;title&gt;Hello&lt;/title&gt;
+    &lt;script src=&quot;main.bc.js&quot; defer&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;&lt;/body&gt;
+&lt;/html&gt;</code></pre><p>With attribute <code>defer</code>, the program starts when the body of the page exists. Finally, <code>main.ml</code>:</p><pre class="language-ocaml"><code>open Js_of_ocaml_tyxml.Tyxml_js
+
+let content =
+  Html.(div [h1 [txt &quot;Hello from OCaml&quot;]; p [txt &quot;It works!&quot;]])
+
+let () = Register.body [content]</code></pre><p>Run <code>dune build</code>, and open <code>_build/default/index.html</code> in your browser.</p><p><code>Register.body</code> adds elements at the end of the page. The next sections define other elements: write them before this line, and add them to its list, for example <code>Register.body [content; greeting; counter; status]</code>. To put a widget in an existing Web site, use <code>Register.id &quot;my-widget&quot; [...]</code>, which adds the elements to the one that has this <code>id</code>.</p><p>If something goes wrong, look at the console of the browser: exceptions are displayed there, as well as the output of <code>print_endline</code>.</p><h3 id="webassembly">WebAssembly</h3><p>The same program can be compiled to WebAssembly. Install <code>wasm_of_ocaml-compiler</code>. In file <code>dune</code>, write <code>(modes js wasm)</code> and add <code>main.bc.wasm.js</code> to the <code>deps</code>. In <code>index.html</code>, load <code>main.bc.wasm.js</code> instead of <code>main.bc.js</code>. Most browsers do not load WebAssembly from the file system, so you need a Web server, even on your computer. For example, with Ocsigen Server:</p><pre>opam install ocsigenserver
+ocsigenserver --serve _build/default</pre><p>and open <code>http://localhost:8080/</code>.</p><p>To learn more, read the manual of <a href="./../../js_of_ocaml/dev/js_of_ocaml/index.html">Js_of_ocaml and Wasm_of_ocaml</a>.</p></section><section class="docblock"><header><h2 id="html">Typed HTML</h2></header><p><a href="./../../tyxml/dev/tyxml/index.html">TyXML</a> has one function for each HTML element. It takes the list of the children, and an optional list <code>~a</code> of attributes:</p><pre class="language-ocaml"><code>let greeting =
+  Html.(
+    div
+      ~a:[a_class [&quot;greeting&quot;]]
+      [ p
+          [ txt &quot;This page is generated in the browser by &quot;
+          ; a ~a:[a_href &quot;https://ocsigen.org/tyxml/&quot;] [txt &quot;TyXML&quot;]
+          ; txt &quot;.&quot;
+          ]
+      ; ul (List.map (fun s -&gt; li [txt s]) [&quot;typed&quot;; &quot;checked&quot;; &quot;valid&quot;])
+      ])</code></pre><p>Invalid HTML does not compile. For example, a list cannot contain a paragraph directly:</p><pre>Html.(ul [p [txt &quot;Not a list item&quot;]])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+Error: This expression has type [&gt; Html_types.p ] elt
+       but an expression was expected of type [&lt; Html_types.ul_content_fun ] elt
+       ...
+       The second variant type does not allow tag(s) `P</pre><p>Texts are data, never HTML code: a text that comes from a user cannot inject a script in your page.</p><p>If you prefer the HTML syntax, use the <a href="./../../tyxml/dev/tyxml/ppx.html">ppx of TyXML</a> which checks it in the same way. Install package <code>tyxml-ppx</code>, and add it to the <code>pps</code> in file <code>dune</code>:</p><pre class="language-ocaml"><code>let item s = [%html &quot;&lt;li class='item'&gt;&quot; [Html.txt s] &quot;&lt;/li&gt;&quot;]</code></pre><p>Module <code>Tyxml_js.Svg</code> does the same for SVG pictures.</p><h3 id="from-tyxml-to-the-dom">From TyXML to the DOM</h3><p>The <em>DOM</em> is the tree of objects that the browser displays. With <code>Tyxml_js</code>, an HTML element <em>is</em> a DOM node, and the functions of module <code>To_dom</code> give its Js_of_ocaml type. You can then use all the methods and properties of the browser, with the typed syntax of <code>js_of_ocaml-ppx</code>: <code>##.</code> for properties, <code>##</code> for methods, and <code>:=</code> to change a property.</p><pre class="language-ocaml"><code>open Js_of_ocaml
+
+let field = Html.(input ~a:[a_input_type `Text] ())
+
+let clear () =
+  let input = To_dom.of_input field in
+  input##.value := Js.string &quot;&quot;;
+  input##focus</code></pre><p>Js_of_ocaml does not hide that JavaScript strings are not OCaml strings: convert them with <code>Js.string</code> and <code>Js.to_string</code>. The types of the browser's objects are in module <code>Js_of_ocaml.Dom_html</code>.</p></section><section class="docblock"><header><h2 id="events">Events</h2></header><h3 id="handlers-as-attributes">Handlers as attributes</h3><p>The simplest way to react to a click is an attribute. The handler takes the event, and returns a boolean: <code>false</code> cancels the default action of the browser, such as following a link or sending a form.</p><pre class="language-ocaml"><code>let count = ref 0
+let display = Html.txt &quot;0&quot;
+
+let increment _ =
+  incr count;
+  (To_dom.of_pcdata display)##.data := Js.string (string_of_int !count);
+  true
+
+let counter =
+  Html.(
+    p [button ~a:[a_onclick increment] [txt &quot;Click me&quot;]; txt &quot; &quot;; display])</code></pre><h3 id="events-as-promises:-lwt_js_events">Events as promises: <code>Lwt_js_events</code></h3><p>Handlers become hard to follow when an interaction has several steps: each handler must find out, from global variables, what happened before it.</p><p>Module <code>Js_of_ocaml_lwt.Lwt_js_events</code> takes another point of view: an event is something that you <em>wait for</em>. For each event, it has a function that returns a promise. For example, <code>click elt</code> completes at the next click on <code>elt</code>, with the event as its value. A sequence of events is then a sequence of instructions:</p><pre class="language-ocaml"><code>open Js_of_ocaml_lwt
+open Lwt.Syntax
+
+let status = Html.txt &quot;&quot;
+let set_status s = (To_dom.of_pcdata status)##.data := Js.string s
+
+let two_clicks first second =
+  let* _ = Lwt_js_events.click first in
+  set_status &quot;Now click on the second button.&quot;;
+  let* _ = Lwt_js_events.click second in
+  set_status &quot;Well done!&quot;;
+  let* () = Lwt_js.sleep 2. in
+  set_status &quot;&quot;;
+  Lwt.return_unit</code></pre><p>This is not a blocking program: during the <code>let*</code>, the browser does its work, and other parts of your program run. Start such a function with <code>Lwt.async</code>. <code>two_clicks</code> takes DOM nodes:</p><pre class="language-ocaml"><code>let first = Html.(button [txt &quot;First&quot;])
+let second = Html.(button [txt &quot;Second&quot;])
+
+let () =
+  Lwt.async (fun () -&gt;
+      two_clicks (To_dom.of_button first) (To_dom.of_button second))</code></pre><h3 id="loops">Loops</h3><p><code>click</code> waits for one click. To handle all of them, use <code>clicks</code>: with an <code>s</code>, each function is a loop, which calls a handler for each event. The handler returns a promise.</p><pre class="language-ocaml"><code>let start_button = Html.(button [txt &quot;Start a slow task&quot;])
+
+let () =
+  let button = To_dom.of_button start_button in
+  Lwt.async (fun () -&gt;
+      Lwt_js_events.clicks button (fun _event _loop -&gt;
+          button##.disabled := Js._true;
+          set_status &quot;Working...&quot;;
+          let* () = Lwt_js.sleep 0.5 in
+          set_status &quot;Done&quot;;
+          button##.disabled := Js._false;
+          Lwt.return_unit))</code></pre><p>What happens if the user clicks while the handler is still running? You choose:</p><table class="odoc-table"><tr><td><p><b>Loop</b></p></td><td><p><b>Events during the handler</b></p></td><td><p><b>Use it for</b></p></td></tr><tr><td><p><code>clicks elt f</code>, or <code>seq_loop click elt f</code></p></td><td><p>ignored</p></td><td><p>a button that sends a request: a double click does not send it twice</p></td></tr><tr><td><p><code>buffered_loop click elt f</code></p></td><td><p>queued, handled later one by one</p></td><td><p>when no event may be lost, with short handlers</p></td></tr><tr><td><p><code>async_loop click elt f</code></p></td><td><p>handled immediately, at the same time</p></td><td><p>independent actions</p></td></tr><tr><td><p><code>limited_loop click elt f</code></p></td><td><p>as <code>async_loop</code>, but only the last event of a burst is handled, after a delay</p></td><td><p>typing in a field, resizing the window</p></td></tr></table><p>For example, this loop handles the input of a search field when the user has stopped typing for 0.3 seconds:</p><pre class="language-ocaml"><code>let () =
+  let elt = To_dom.of_input field in
+  let search _event _promise =
+    set_status (&quot;Searching &quot; ^ Js.to_string elt##.value);
+    Lwt.return_unit
+  in
+  Lwt.async (fun () -&gt;
+      Lwt_js_events.limited_loop Lwt_js_events.input ~elapsed_time:0.3 elt
+        search)</code></pre><p>Three things to know about handlers:</p><ul><li>To cancel the default action of the browser, call <code>Dom.preventDefault event</code> <em>before</em> the first <code>let*</code>. Afterwards, it is too late. In <code>buffered_loop</code> and <code>limited_loop</code>, it can be too late even then, because the handler does not always start immediately.</li><li>The events that <code>clicks</code> or <code>submits</code> ignore keep their default action. If the user clicks twice on a link, or sends a form twice, the browser leaves your page at the second event. For links and forms, use <code>async_loop</code> or an attribute.</li><li>If a handler raises an exception, the loop prints it in the console and goes on with the next event. Catch the errors that you want to show to the user with <code>Lwt.catch</code>.</li></ul><h3 id="the-first-event-wins:-lwt.pick">The first event wins: <code>Lwt.pick</code></h3><p><code>Lwt.pick</code> takes a list of promises. When the first one is completed, it <em>cancels</em> the others. A cancelled event function or loop removes its handler from the page. This is all we need for drag and drop: move the element with the pointer, until the button is released. If the user presses Escape, or if the browser cancels the event (to scroll, for example), the element goes back to its place.</p><pre class="language-ocaml"><code>let position event =
+  ( int_of_float (Js.to_float event##.clientX)
+  , int_of_float (Js.to_float event##.clientY) )
+
+let move_to elt (x, y) =
+  elt##.style##.left := Js.string (Printf.sprintf &quot;%dpx&quot; x);
+  elt##.style##.top := Js.string (Printf.sprintf &quot;%dpx&quot; y)
+
+let rec escape () =
+  let* event = Lwt_js_events.keydown Dom_html.document in
+  if Dom_html.Keyboard_code.of_event event = Escape
+  then Lwt.return_unit
+  else escape ()
+
+(* The whole life of a drag, from the event that starts it *)
+let drag elt start =
+  let x0, y0 = position start in
+  let left, top = elt##.offsetLeft, elt##.offsetTop in
+  (* The element gets the events of the pointer even outside of it *)
+  elt##setPointerCapture start##.pointerId;
+  Lwt.pick
+    [ Lwt_js_events.pointermoves elt (fun event _ -&gt;
+          let x, y = position event in
+          move_to elt (left + x - x0, top + y - y0);
+          Lwt.return_unit)
+    ; (let* _ = Lwt_js_events.pointerup elt in
+       Lwt.return_unit)
+    ; (let* () =
+         Lwt.pick
+           [ escape ()
+           ; (let* _ = Lwt_js_events.pointercancel elt in
+              Lwt.return_unit)
+           ]
+       in
+       move_to elt (left, top);
+       Lwt.return_unit)
+    ]
+
+let draggable elt =
+  Lwt.async (fun () -&gt;
+      Lwt_js_events.pointerdowns elt (fun event _ -&gt; drag elt event))</code></pre><p>All the state of the interaction (<code>x0</code>, <code>left</code>...) is in local variables. The element must have a CSS position, such as <code>position: absolute</code>, and <code>touch-action: none</code> for touch screens. Example <code>22-drag</code> also handles several fingers.</p><p>You can also stop a loop yourself. It is a promise, so <code>Lwt.cancel</code> works, and the handler gets it as second argument. The promise then fails with exception <code>Lwt.Canceled</code>. Catch it if you start the loop with <code>Lwt.async</code>, which would report it as an error, or if something must happen next.</p><pre class="language-ocaml"><code>(* Three clicks, not more *)
+let three_clicks elt f =
+  let n = ref 0 in
+  Lwt.catch
+    (fun () -&gt;
+      Lwt_js_events.clicks elt (fun event loop -&gt;
+          incr n;
+          if !n = 3 then Lwt.cancel loop;
+          f event))
+    (function Lwt.Canceled -&gt; Lwt.return_unit | exn -&gt; Lwt.reraise exn)</code></pre></section><section class="docblock"><header><h2 id="reactive">Reactive programming</h2></header><p>In the counter above, we changed the text of the page by hand. When a value appears in several places, it is easy to forget one. With the <a href="https://erratique.ch/software/react">React</a> library, you describe the page once, as a function of values that change, called <em>signals</em>. (This library is not related to the JavaScript framework with the same name.)</p><p><code>React.S.create</code> returns a signal and the function that changes its value. <code>React.S.map</code> computes a signal from another one. Add <code>react</code> and <code>reactiveData</code> to the libraries:</p><pre class="language-ocaml"><code>let count, set_count = React.S.create 0
+let parity =
+  React.S.map (fun n -&gt; if n mod 2 = 0 then &quot;even&quot; else &quot;odd&quot;) count</code></pre><p>Module <code>Tyxml_js.R</code> builds HTML from signals. The page is updated each time they change:</p><pre class="language-ocaml"><code>let counter =
+  Html.(
+    div
+      [ p
+          [ txt &quot;Clicks: &quot;
+          ; R.Html.txt (React.S.map string_of_int count)
+          ; txt &quot;, &quot;
+          ; R.Html.txt parity
+          ]
+      ; button
+          ~a:
+            [ a_onclick (fun _ -&gt;
+                  set_count (React.S.value count + 1);
+                  true)
+            ]
+          [txt &quot;+1&quot;]
+      ; button
+          ~a:
+            [ a_onclick (fun _ -&gt; set_count 0; true)
+              (* An attribute that is present only when a signal is true *)
+            ; R.filter_attrib (a_disabled ())
+                (React.S.map (fun n -&gt; n = 0) count)
+            ]
+          [txt &quot;Reset&quot;]
+      ])</code></pre><h3 id="reactive-lists">Reactive lists</h3><p>If you build a list of elements with <code>React.S.map</code>, all of them are created again at each change. Module <a href="https://ocsigen.org/reactiveData/dev/ReactiveData/RList/index.html"><code>ReactiveData.RList</code></a> has lists that send only the differences: adding an element adds one node to the page.</p><pre class="language-ocaml"><code>let tasks, handle = ReactiveData.RList.create [&quot;Learn OCaml&quot;]
+let add_task s = ReactiveData.RList.snoc s handle
+
+let task_list =
+  R.Html.ul
+    (ReactiveData.RList.map (fun task -&gt; Html.(li [txt task])) tasks)</code></pre><p>If you have a signal of type <code>'a list React.S.t</code>, <code>RList.from_signal</code> converts it, and computes the differences.</p><div class="focused"><h3 id="data-in-signals,-not-html">Data in signals, not HTML</h3><p>Put your data in signals, and build the HTML from them with <code>R</code> and <code>RList.map</code>, as above. Do not put HTML elements in a signal: they are created again at each change. With the elements of Eliom (see below), it can even fail: React compares the old value and the new one with <code>=</code>, which raises <code>compare: functional value</code> if they contain event handlers.</p></div><h3 id="signals-or-direct-changes?">Signals or direct changes?</h3><p>Use signals for the state of your application, when several parts of the page depend on it. A direct change is simpler, and sufficient, for a local effect: disable a button, append a line, move an element during a drag.</p></section><section class="docblock"><header><h2 id="eliom_html">Eliom's HTML</h2></header><p>Eliom is a client-server framework, but its client library also works in a page that was not sent by an Eliom server. This is the <em>standalone mode</em>. Until it is released, install the development version:</p><pre>opam pin add eliom https://github.com/ocsigen/eliom.git</pre><p>There is nothing to configure. Start a new program, with <code>eliom.client</code> as only library in file <code>dune</code> (keep <code>js_of_ocaml-ppx</code>), and with module <code>Eliom.Content.Html</code> instead of <code>Tyxml_js</code>:</p><pre class="language-ocaml"><code>open Js_of_ocaml
+open Lwt.Syntax
+open Eliom.Content.Html
+
+let list = D.ul []
+
+let add _ =
+  let item = D.li [F.txt &quot;A new item &quot;] in
+  Manip.appendChild item
+    (F.button
+       ~a:[F.a_onclick (fun _ -&gt; Manip.removeSelf item)]
+       [F.txt &quot;Remove&quot;]);
+  Manip.appendChild list item
+
+let () =
+  Manip.appendChildren (Manip.Elt.body ())
+    [F.button ~a:[F.a_onclick add] [F.txt &quot;Add&quot;]; list]</code></pre><p>What changes:</p><ul><li>Module <code>Manip</code> changes the page without conversion to DOM nodes: append or remove elements, replace their content, change their classes, etc.</li><li>There are two sorts of elements. Create an element with module <code>D</code> when you want to refer to it later, for example with <code>Manip</code>: it always denotes the same node of the page. Use module <code>F</code> otherwise.</li><li>Event handlers return <code>unit</code>. Call <code>Dom.preventDefault event</code> to cancel the default action of the browser.</li><li>Reactive elements are in module <code>R</code>: <code>R.txt</code>, <code>R.ul</code>, etc.</li></ul><p>The sections above remain valid: <code>To_dom.of_button</code> and the other functions give you a DOM node for <code>Lwt_js_events</code>, and signals are the same.</p><p>A program that uses Eliom is about twice as big as the previous ones. It is worth it if you need one of the next sections: widgets, typed calls to Web APIs, or several pages. Read more in the manual, about <a href="./../../eliom/dev/clientserver/html.html">HTML with Eliom</a> and the <a href="./../../eliom/dev/clientserver/standalone.html">standalone mode</a>.</p></section><section class="docblock"><header><h2 id="widgets">Widgets: Ocsigen Toolkit</h2></header><p><a href="./../../ocsigen-toolkit/dev/index.html">Ocsigen Toolkit</a> is a library of widgets for computers and touch screens. Install package <code>ocsigen-toolkit</code>, and use library <code>ocsigen-toolkit.client</code>.</p><p>Most widgets have a style sheet. They are in directory <code>css</code> of the package (<code>opam var ocsigen-toolkit:share</code>). Copy the ones you need into a directory <code>css</code> of your project, add <code>(glob_files css/*.css)</code> to the <code>deps</code> of file <code>dune</code>, and load them in <code>index.html</code>:</p><pre class="language-html"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;css/ot_icons.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;css/ot_popup.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;css/ot_spinner.css&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;css/ot_form.css&quot;&gt;</code></pre><p>A question to the user is a function that returns a promise of the answer:</p><pre class="language-ocaml"><code>let ask_before_deleting delete =
+  let* ok =
+    Ot.Popup.confirm
+      [F.txt &quot;Delete this item?&quot;]
+      [F.txt &quot;Delete&quot;]
+      [F.txt &quot;Cancel&quot;]
+  in
+  if ok then delete ();
+  Lwt.return_unit
+
+let delete_button delete =
+  F.button
+    ~a:[F.a_onclick (fun _ -&gt; Lwt.async (fun () -&gt; ask_before_deleting delete))]
+    [F.txt &quot;Delete&quot;]</code></pre><p>A spinner is displayed during a computation, then replaced by its result:</p><pre class="language-ocaml"><code>let slow_content () =
+  let* () = Js_of_ocaml_lwt.Lwt_js.sleep 1. in
+  Lwt.return [F.p [F.txt &quot;Loaded!&quot;]]
+
+let () =
+  Manip.appendToBody (Ot.Spinner.with_spinner_no_lwt (slow_content ()))</code></pre><p>Many widgets return an element and a signal of their value, so that you can combine them with reactive elements:</p><pre class="language-ocaml"><code>let () =
+  let input, (name, _set_name) =
+    Ot.Form.reactive_input ~a:[F.a_placeholder &quot;Your name&quot;] ()
+  in
+  Manip.appendChildren (Manip.Elt.body ())
+    [input; F.p [F.txt &quot;Hello &quot;; R.txt name]]</code></pre><p>Here are the main widgets. The examples show how to use each of them:</p><table class="odoc-table"><tr><td><p><b>Widgets</b></p></td><td><p><b>Use</b></p></td></tr><tr><td><p><code>Ot.Popup</code>, <code>Ot.Tip</code></p></td><td><p>modal windows, questions, tooltips</p></td></tr><tr><td><p><code>Ot.Spinner</code></p></td><td><p>content that takes time</p></td></tr><tr><td><p><code>Ot.Form</code>, <code>Ot.Toggle</code>, <code>Ot.Range</code></p></td><td><p>inputs with signals, password field</p></td></tr><tr><td><p><code>Ot.Calendar</code>, <code>Ot.Time_picker</code>, <code>Ot.Color_picker</code></p></td><td><p>date, time and colour</p></td></tr><tr><td><p><code>Ot.Carousel</code></p></td><td><p>pages that you swipe, with bullets and buttons</p></td></tr><tr><td><p><code>Ot.Drawer</code>, <code>Ot.Tongue</code></p></td><td><p>side menu, panel that slides from a side of the screen</p></td></tr><tr><td><p><code>Ot.Pulltorefresh</code></p></td><td><p>pull a list down to refresh it</p></td></tr><tr><td><p><code>Ot.Picture_uploader</code></p></td><td><p>choose, preview and crop a picture</p></td></tr><tr><td><p><code>Ot.Page_transition</code></p></td><td><p>animation between two pages</p></td></tr></table></section><section class="docblock"><header><h2 id="api">Calling a Web API</h2></header><p>In Eliom, a <em>service</em> is a typed description of a URL and its parameters. <code>Eliom.Service.extern</code> describes a service of another server. Here, the search page of a Web site, with one parameter <code>q</code>:</p><pre class="language-ocaml"><code>let search =
+  Eliom.Service.extern ~prefix:&quot;https://duckduckgo.com&quot; ~path:[&quot;&quot;]
+    ~meth:(Eliom.Service.Get (Eliom.Parameter.string &quot;q&quot;))
+    ()</code></pre><p>The compiler then checks the parameters of the links and forms to this service:</p><pre class="language-ocaml"><code>let link = F.a ~service:search [F.txt &quot;Search for OCaml&quot;] &quot;OCaml&quot;
+
+let form =
+  F.Form.get_form ~service:search (fun q -&gt;
+      [ F.Form.input ~input_type:`Text ~name:q F.Form.string
+      ; F.Form.input ~input_type:`Submit ~value:&quot;Search&quot; F.Form.string
+      ])</code></pre><h3 id="requests">Requests</h3><p><code>Eliom.Client.call_service</code> sends a request from the program, and returns the content of the response. Most Web APIs use JSON. Here we use <a href="https://jsonplaceholder.typicode.com/">JSONPlaceholder</a>, a public API for tests, and <code>ppx_deriving_yojson</code>, which generates conversion functions from the types. Install packages <code>yojson</code> and <code>ppx_deriving_yojson</code>, and add the first one to the libraries and the second one to the <code>pps</code> in file <code>dune</code>.</p><pre class="language-ocaml"><code>type post = {id : int; title : string} [@@deriving of_yojson {strict = false}]
+type posts = post list [@@deriving of_yojson]
+
+exception Unexpected_answer of string
+
+let decode of_yojson text =
+  match of_yojson (Yojson.Safe.from_string text) with
+  | Ok v -&gt; v
+  | Error field -&gt; raise (Unexpected_answer field)
+  | exception Yojson.Json_error msg -&gt; raise (Unexpected_answer msg)
+
+let list_posts =
+  Eliom.Service.extern ~prefix:&quot;https://jsonplaceholder.typicode.com&quot;
+    ~path:[&quot;posts&quot;]
+    ~meth:(Eliom.Service.Get Eliom.Parameter.(int &quot;userId&quot; ** int &quot;_limit&quot;))
+    ()
+
+let get_posts user =
+  let* text = Eliom.Client.call_service ~service:list_posts (user, 3) () in
+  Lwt.return (decode posts_of_yojson text)</code></pre><p><code>strict = false</code> ignores the fields that your type does not have. The answer of a server that you do not control can change: decode it as soon as you receive it, and the rest of your program is well typed.</p><h3 id="sending-json,-and-headers">Sending JSON, and headers</h3><p>To send data in the body of the request, use the parameter type <code>Eliom.Parameter.raw_post_data</code>. Its value is <code>Some (content_type, content)</code>, or <code>None</code> if there is no body. Parameter <code>~headers</code> adds HTTP headers to this request, but not the content type, which goes with the content:</p><pre class="language-ocaml"><code>type new_post = {userId : int; title : string} [@@deriving to_yojson]
+
+let create_post =
+  Eliom.Service.extern ~prefix:&quot;https://jsonplaceholder.typicode.com&quot;
+    ~path:[&quot;posts&quot;]
+    ~meth:
+      (Eliom.Service.Post (Eliom.Parameter.unit, Eliom.Parameter.raw_post_data))
+    ()
+
+let add_post ~token new_post =
+  let json = Yojson.Safe.to_string (new_post_to_yojson new_post) in
+  let* text =
+    Eliom.Client.call_service ~service:create_post
+      ~headers:[&quot;Authorization&quot;, &quot;Bearer &quot; ^ token]
+      ()
+      (Some (&quot;application/json&quot;, json))
+  in
+  Lwt.return (decode post_of_yojson text)</code></pre><p>With methods <code>Put</code> and <code>Delete</code>, give only the type of the parameters of the URL. If the parameter is in the path, as in <code>/posts/1</code>, use <code>~path:[&quot;posts&quot;; &quot;&quot;]</code> and a suffix: <code>Eliom.Service.Delete Eliom.Parameter.(suffix (int &quot;id&quot;))</code>. The body always has type <code>raw_post_data</code>: use <code>None</code> if there is none. Example <code>23-json</code> is a complete program that reads, creates and deletes.</p><h3 id="errors">Errors</h3><p>If the status of the response is not a success (2xx), <code>call_service</code> fails with <code>Eliom.Request.Failed_request</code>. The code is <code>0</code> if the server cannot be reached. Here, a spinner of <a href="#widgets" title="widgets">Ocsigen Toolkit</a> (library <code>ocsigen-toolkit.client</code>) displays the posts, or the error:</p><pre class="language-ocaml"><code>let message = function
+  | Eliom.Request.Failed_request 0 -&gt; &quot;The server cannot be reached.&quot;
+  | Eliom.Request.Failed_request code -&gt;
+      Printf.sprintf &quot;The server answered with error %d.&quot; code
+  | Unexpected_answer msg -&gt; &quot;Unexpected answer: &quot; ^ msg
+  | exn -&gt; Printexc.to_string exn
+
+let show_posts user =
+  let* posts = get_posts user in
+  let show ({id; title} : post) =
+    F.li [F.txt (Printf.sprintf &quot;%d. %s&quot; id title)]
+  in
+  Lwt.return [F.ul (List.map show posts)]
+
+let () =
+  let fail exn = [F.p [F.txt (message exn)]] in
+  Manip.appendToBody (Ot.Spinner.with_spinner_no_lwt ~fail (show_posts 1))</code></pre><p>If you do not need the rest of Eliom, module <code>Js_of_ocaml_lwt.XmlHttpRequest</code> also sends requests, with URLs and parameters as strings.</p><div class="focused"><h3 id="what-the-browser-allows">What the browser allows</h3><ul><li>A page can read the answer of another server only if this server accepts it, with the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">CORS</a> headers. Public APIs usually do. Before a request with a JSON body or with your own headers, the browser first sends an <code>OPTIONS</code> request, which the server must accept too. Otherwise, you get error <code>0</code>, and you need a server of your own between the two.</li><li>Everybody can read your program. Never write a password or a secret key in it: ask the user to log in, and use the token that the API gives you. </div></li></ul></section><section class="docblock"><header><h2 id="pages">Several pages</h2></header><p>An application often has several pages, with their own URLs: the user can bookmark them, open them in another tab, and use the back button. Module <code>Eliom.Standalone.Service</code> creates services that the client program implements itself:</p><pre class="language-ocaml"><code>module Service = Eliom.Standalone.Service
+
+let home =
+  Service.create ~path:(Eliom.Service.Path [&quot;&quot;])
+    ~meth:(Eliom.Service.Get Eliom.Parameter.unit) ()
+
+let item =
+  Service.create ~path:(Eliom.Service.Path [&quot;item&quot;])
+    ~meth:(Eliom.Service.Get (Eliom.Parameter.int &quot;id&quot;))
+    ()</code></pre><p>Register a function for each service. It takes the parameters, already converted to OCaml values, and returns the page:</p><pre class="language-ocaml"><code>let page title content =
+  F.html
+    (F.head (F.title (F.txt title)) [])
+    (F.body (F.h1 [F.txt title] :: content))
+
+let () =
+  Eliom.Registration.Html.register ~service:home (fun () () -&gt;
+      Lwt.return
+        (page &quot;Home&quot;
+           [ F.p [F.a ~service:item [F.txt &quot;Item 42&quot;] 42]
+           ; F.Form.get_form ~service:item (fun id -&gt;
+                 [ F.Form.input ~input_type:`Number ~name:id F.Form.int
+                 ; F.Form.input ~input_type:`Submit ~value:&quot;Show&quot; F.Form.string
+                 ])
+           ]));
+  Eliom.Registration.Html.register ~service:item (fun id () -&gt;
+      Lwt.return
+        (page (Printf.sprintf &quot;Item %d&quot; id)
+           [F.p [F.a ~service:home [F.txt &quot;Back to the home page&quot;] ()]]));
+  Lwt.async (fun () -&gt; Eliom.Standalone.start ~default:home)</code></pre><p><code>Eliom.Standalone.start</code> displays the first page: the one of the current URL, or the default one if no service has this URL, or if a parameter is wrong. Its promise is resolved once the page is displayed. Call it only once, at the end of your program, after the registration of all the services.</p><p>The page of a service replaces the whole document, with its head. Load your style sheets there: add <code>F.css_link ~uri:(F.uri_of_string (fun () -&gt; &quot;/css/ot_popup.css&quot;)) ()</code> to the list of <code>F.head</code>. If the application is not at the root of the site, the URL begins with its directory.</p><p>Links and forms to these services are the same as above, but they do not leave the program: they call the function and replace the page. The URL changes in the address bar, and your variables and signals keep their values. A link with a wrong parameter, or to a page that does not exist, does not compile.</p><p>Open this program through a Web server: from the file system, the URL does not change. To reload the page of a service, the server needs the configuration of section <a href="#deploy" title="deploy">Putting it online</a>.</p><p>From your code, go to another page with <code>Eliom.Client.change_page</code>, which returns a promise:</p><pre class="language-ocaml"><code>let show_item id _event =
+  Lwt.async (fun () -&gt; Eliom.Client.change_page ~service:item id ())
+
+let show_button = F.button ~a:[F.a_onclick (show_item 42)] [F.txt &quot;Show&quot;]</code></pre><h3 id="code-that-runs-with-a-page">Code that runs with a page</h3><p>The function of a service creates elements that are not in the page yet. If you need them there, for example to know their size, use <code>Eliom.Client.onload</code>, which runs your code once the new page is displayed:</p><pre class="language-ocaml"><code>let focused_input () =
+  let input = D.Form.input ~input_type:`Text D.Form.string in
+  Eliom.Client.onload (fun () -&gt; (To_dom.of_input input)##focus);
+  input</code></pre><p>What you attach to an element of the page disappears with it, but a loop on <code>Dom_html.document</code> or <code>Dom_html.window</code> continues on the next page. Cancel it with <code>Eliom.Client.onunload</code>, which runs your code when the user leaves the page. Call it inside <code>onload</code>, because the function of a service runs while the previous page is still there:</p><pre class="language-ocaml"><code>let on_key f =
+  Eliom.Client.onload (fun () -&gt;
+      let loop =
+        Js_of_ocaml_lwt.Lwt_js_events.keydowns Dom_html.document (fun event _ -&gt;
+            f (Dom_html.Keyboard_code.of_event event);
+            Lwt.return_unit)
+      in
+      Eliom.Client.onunload (fun () -&gt; Lwt.cancel loop))</code></pre><p>For an animation between the pages, see <code>Ot.Page_transition</code> and example <code>21-ot-page-transition</code>.</p></section><section class="docblock"><header><h2 id="complete">A complete application</h2></header><p>Example <a href="https://github.com/ocsigen/client-only-examples/tree/main/examples/24-book-search"><code>24-book-search</code></a> puts all this together in about 350 lines of OCaml. It searches for books in <a href="https://openlibrary.org/developers/api">Open Library</a>, a public API, and keeps a reading list in the browser.</p><ul><li><p><code>open_library.ml</code> is the only module that knows the Web API. Its interface hides URLs and JSON:</p><pre class="language-ocaml"><code>val search : string -&gt; book list Lwt.t
+val find : id -&gt; book option Lwt.t
+val description : id -&gt; string option Lwt.t</code></pre></li><li><p><code>reading_list.ml</code> contains the state of the application, a signal, and keeps it in the browser, with <code>Dom_html.window##.localStorage</code>. This is how a program without server remembers something for the next visit:</p><pre class="language-ocaml"><code>val items : item list React.S.t
+val mem : Open_library.id -&gt; bool React.S.t
+val add : item -&gt; unit
+val remove : Open_library.id -&gt; unit</code></pre></li><li><code>main.ml</code> has the three services and their pages: the reading list, the results of a search, and a book.</li></ul><p>The number of books in the header, the list, and the button that adds or removes a book all depend on the same signal. They are always consistent, even if the user changes the list in another tab of the browser. The page of a book sends two requests at the same time, and displays a spinner meanwhile:</p><pre class="language-ocaml"><code>let book_page id () =
+  let details () =
+    let+ book, description =
+      Lwt.both (Open_library.find id) (Open_library.description id)
+    in
+    ...
+  in
+  Lwt.return (page &quot;Book&quot; [loading details])</code></pre><p><code>let+</code> is like <code>let*</code>, but the expression after <code>in</code> is not a promise. Function <code>loading</code> displays the spinner, or a message if a request fails.</p></section><section class="docblock"><header><h2 id="deploy">Putting it online</h2></header><p>Compile with <code>dune build --profile release</code>: the default profile is for development, and its files are much bigger. Then copy <code>index.html</code>, <code>main.bc.js</code> and your style sheets to any Web server. For WebAssembly, copy <code>main.bc.wasm.js</code> and the directory <code>main.bc.wasm.assets</code>. Make sure that the server compresses the files.</p><h3 id="applications-with-several-pages">Applications with several pages</h3><p>When a user opens the URL of a service, or reloads the page, the browser sends this URL to the Web server, which does not know it. Configure the server to answer all the unknown URLs with <code>index.html</code>. The program then displays the right page. With Ocsigen Server:</p><pre>&lt;ocsigen&gt;
+  &lt;server&gt;
+    &lt;port&gt;8080&lt;/port&gt;
+    &lt;extension findlib-package=&quot;ocsigenserver.ext.staticmod&quot;/&gt;
+    &lt;extension findlib-package=&quot;ocsigenserver.ext.deflatemod&quot;/&gt;
+    &lt;host&gt;
+      &lt;static dir=&quot;www&quot;/&gt;
+      &lt;static regexp=&quot;.*&quot; dest=&quot;www/index.html&quot;/&gt;
+      &lt;deflate compress=&quot;allbut&quot;&gt;&lt;type&gt;image/*&lt;/type&gt;&lt;/deflate&gt;
+    &lt;/host&gt;
+  &lt;/server&gt;
+&lt;/ocsigen&gt;</pre><p>Copy your files to a directory <code>www</code> next to this file, <code>myapp.conf</code>, and start the server from this directory with <code>ocsigenserver -c myapp.conf</code>. The last line of <code>&lt;host&gt;</code> compresses the files. The server also answers with <code>index.html</code> when a file is missing: if a script or a style sheet does not load, check its URL.</p><p>As this page is now served at several paths, use absolute URLs in it, also for the style sheets: <code>&lt;script src=&quot;/main.bc.js&quot; defer&gt;&lt;/script&gt;</code>. And if your application is not at the root of the site, give its directory before loading the program:</p><pre class="language-html"><code>&lt;script&gt;var __eliom_path = &quot;/myapp/&quot;;&lt;/script&gt;
+&lt;script src=&quot;/myapp/main.bc.js&quot; defer&gt;&lt;/script&gt;</code></pre><p>In the configuration of Ocsigen Server, put the two <code>&lt;static&gt;</code> lines in <code>&lt;site path=&quot;myapp&quot;&gt;</code>...<code>&lt;/site&gt;</code>.</p></section><section class="docblock"><header><h2 id="going-further">Going further</h2></header><ul><li>If one day you write the server too, you can keep this code: HTML, widgets, signals and services are the same in a <a href="basics.html" title="basics">client-server Eliom application</a>. Pages can then be generated on both sides, and the client calls OCaml functions of the server directly.</li><li>To write only a server, read the <a href="basics-server.html" title="basics-server">Server-side website programming guide</a>.</li><li>Reference manuals: <a href="./../../js_of_ocaml/dev/js_of_ocaml/index.html">Js_of_ocaml</a>, <a href="./../../tyxml/dev/tyxml/index.html">TyXML</a>, <a href="./../../lwt/dev/lwt/index.html">Lwt</a>, <a href="./../../eliom/dev/index.html">Eliom</a> and <a href="./../../ocsigen-toolkit/dev/index.html">Ocsigen Toolkit</a>.</li><li>To call an existing JavaScript library, read how to <a href="./../../js_of_ocaml/dev/js_of_ocaml/javascript-interop.html">bind JavaScript code</a> in the manual of Js_of_ocaml.</li></ul></section>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    var wodocPub = "/tuto";
+    // Switch version: keep the current page, swapping only the version segment,
+    // unless that page does not exist in the target version (a renamed module,
+    // a merged manual page): then go to that version's index.
+    function wodocVersion(v) {
+      if (!v) return;
+      var re = new RegExp('^(' + wodocPub + '/)[^/]+');
+      var p = location.pathname;
+      var home = wodocPub + '/' + v + '/index.html';
+      if (!re.test(p)) { location.href = home; return; }
+      var target = p.replace(re, '$1' + v);
+      fetch(target, { method: 'HEAD' })
+        .then(function (r) { location.href = r.ok ? target : home; })
+        .catch(function () { location.href = target; });
+    }
+    // Build the version <select> from the project's versions.json (the single
+    // source of truth, refreshed on every build/release), so even older frozen
+    // pages list the current set. Falls back to the baked <option>s on failure.
+    (function () {
+      var seg = (location.pathname.match(
+        new RegExp('^' + wodocPub + '/([^/]+)')) || [])[1];
+      function select(sel) {
+        var i;
+        for (i = 0; i < sel.options.length; i++)
+          if (sel.options[i].value === seg) { sel.selectedIndex = i; return; }
+        if (seg) {
+          var o = document.createElement('option');
+          o.value = seg; o.textContent = seg; o.selected = true;
+          sel.insertBefore(o, sel.firstChild);
+        }
+      }
+      fetch(wodocPub + '/versions.json')
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (m) {
+          var list = m.list || [], latest = m.latest;
+          document.querySelectorAll('.wodoc-version').forEach(function (sel) {
+            sel.innerHTML = '';
+            list.forEach(function (v) {
+              var o = document.createElement('option');
+              if (v === latest) { o.value = 'latest'; o.textContent = v + ' (latest)'; }
+              else { o.value = v; o.textContent = v; }
+              sel.appendChild(o);
+            });
+            select(sel);
+          });
+        })
+        .catch(function () {
+          document.querySelectorAll('.wodoc-version').forEach(select);
+        });
+    })();
+  </script>
+</body>
+</html>

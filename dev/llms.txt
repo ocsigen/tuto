@@ -6,6 +6,7 @@
 - [Introduction](intro.md)
 - [Client-server application programming guide](basics.md)
 - [Server-side website programming guide](basics-server.md)
+- [Client-side only programming guide](basics-client.md)
 - [Your first app in 5 minutes](start.md)
 - [Writing a client/server Eliom application](application.md)
 - [Mini-tutorial: client-server widgets](tutowidgets.md)

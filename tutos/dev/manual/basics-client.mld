@@ -99,6 +99,10 @@ let content =
 let () = Register.body [content]
 ]}
 
+The first line opens module [Tyxml_js] of library [js_of_ocaml-tyxml]. Two of
+its modules are used here: [Html] builds typed HTML elements, and [Register]
+puts them in the page.
+
 Run [dune build], and open [_build/default/index.html] in your browser.
 
 [Register.body] adds elements at the end of the page. The next sections define
@@ -170,7 +174,7 @@ If you prefer the HTML syntax, use the {{!/tyxml/page-ppx}ppx of TyXML}
 which checks it in the same way. Install package [tyxml-ppx], and add it to
 the [pps] in file [dune]:
 {@ocaml[
-let item s = [%html "<li class='item'>" [Html.txt s] "</li>"]
+let item s = [%html {|<li class="item">|} [Html.txt s] {|</li>|}]
 ]}
 
 Module [Tyxml_js.Svg] does the same for SVG pictures.
@@ -194,9 +198,10 @@ let clear () =
   input##focus
 ]}
 
-Js_of_ocaml does not hide that JavaScript strings are not OCaml strings:
-convert them with [Js.string] and [Js.to_string]. The types of the browser's
-objects are in module {!Js_of_ocaml.Dom_html}.
+JavaScript strings and OCaml strings have different types: [Js.string] converts
+an OCaml string to a JavaScript string, and [Js.to_string] does the opposite.
+The types of the browser's objects are in module
+{!Js_of_ocaml.Dom_html}.
 
 {%wodoc:end%}
 
@@ -270,7 +275,9 @@ let () =
 
 [click] waits for one click. To handle all of them, use [clicks]: with an
 [s], each function is a loop, which calls a handler for each event. The
-handler returns a promise.
+handler takes the event and the loop itself (the promise that [clicks] returns),
+and returns a promise. The second argument is there to stop the loop: see
+example [three_clicks] below.
 
 {@ocaml[
 let start_button = Html.(button [txt "Start a slow task"])
@@ -303,7 +310,7 @@ stopped typing for 0.3 seconds:
 {@ocaml[
 let () =
   let elt = To_dom.of_input field in
-  let search _event _promise =
+  let search _event _loop =
     set_status ("Searching " ^ Js.to_string elt##.value);
     Lwt.return_unit
   in
@@ -532,9 +539,10 @@ let () =
 What changes:
 - Module [Manip] changes the page without conversion to DOM nodes: append or
   remove elements, replace their content, change their classes, etc.
-- There are two sorts of elements. Create an element with module [D] when you
-  want to refer to it later, for example with [Manip]: it always denotes the
-  same node of the page. Use module [F] otherwise.
+- There are two sorts of elements. An element of module [D] is one DOM node,
+  always the same: use it if you refer to the element later, with [Manip] or
+  [To_dom]. An element of module [F] is only a description: each use creates a
+  new node. Use [F] for all the other elements.
 - Event handlers return [unit]. Call [Dom.preventDefault event] to cancel the
   default action of the browser.
 - Reactive elements are in module [R]: [R.txt], [R.ul], etc.

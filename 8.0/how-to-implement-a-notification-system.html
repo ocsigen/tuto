@@ -311,7 +311,7 @@
       </nav>
       <article class="rightcol">
         
-        <h1 id="how-to-implement-a-notification-system?">How to implement a notification system?</h1><p>The easiest way for the server to send notifications to the client is to use module <code>Os_notif</code> from Ocsigen-start (OS), but it requires to use OS's user management system. If you are not using OS, we recommend to get inspiration from the code of this module, to implement your notification system conveniently and without memory leak.</p>
+        <h1 id="how-to-implement-a-notification-system?">How to implement a notification system?</h1><p>The easiest way for the server to send notifications to the client is to use module <a href="./../../ocsigen-start/8.0/ocsigen-start.server/Os_notif/index.html"><code>Os_notif</code></a> from Ocsigen-start (OS), but it requires to use OS's user management system. If you are not using OS, we recommend to get inspiration from the code of this module, to implement your notification system conveniently and without memory leak.</p>
 <h2 id="with-os_notif">With <code>Os_notif</code></h2><p>For each type of data on which you want to receive updates, instanciate functor <code>Os_notif.Make_Simple</code> on server side:</p><pre class="language-ocaml server"><code>module My_notif = Os_notif.Make_Simple (struct
   type key = ... (* The type of the identifier of the data we want listen on. *)
   type notification = ... (* The type of the notifications that will be sent *)

@@ -103,7 +103,7 @@ The user pages are now available at URLs http://localhost:8080/users/*username*.
 
 The module `Eliom_parameter` makes it possible to use parts of the path as service (GET) parameters.
 
-In addition to `Eliom_parameter.suffix`, there are many other values allowing you to specify your expected parameters: for example, you may access the full suffix as a string, as a list of string, or you may want to mix suffix parameters with standard GET parameters. You can also accept, as parameters, parts of the path that are not a suffix of the path (using `Eliom_parameter.const`). See more information on suffixes in `Eliom's manual`.
+In addition to `Eliom_parameter.suffix`, there are many other values allowing you to specify your expected parameters: for example, you may access the full suffix as a string, as a list of string, or you may want to mix suffix parameters with standard GET parameters. You can also accept, as parameters, parts of the path that are not a suffix of the path (using `Eliom_parameter.suffix_const`). See more information on suffixes in `Eliom's manual`.
 
 *Warning:* Even if it is not displayed in the URL, suffix parameters have a parameter name. This allows one to make forms that point to those kind of services. Actually each "suffix service" has an equivalent without suffix (which is by default automatically redirected towards the suffix version if it is a GET request).
 
@@ -187,7 +187,7 @@ let () = Eliom_content.Html.D.(
 
 As our two services are mutually recursive (the first one contains links towards the second one and vice versa), we split the `create` function application in two steps:
 
-- First we create all the services using `Eliom_service.create` or `Eliom_service.App.service` (depending on the type of services you want)
+- First we create all the services using `Eliom_service.create`
 - Then we register the handlers using the `register` function from the right module.
 The function `create` we previously used is just a shortcut for these two functions (we create the service, then we register the handler).
 

@@ -342,7 +342,7 @@ type drawing_canceller =
 let stop_drawing { message_thread; drawing_thread } =
   Lwt.cancel message_thread;
   (* cancelling this thread also close the bus *)
-  Lwt.cancel drawing_thread</code></pre><p><code>Lwt.cancel t</code> stops thread t. In this case it also closes the bus on which t is listening. For more informations see the <a href="./../../lwt/latest/lwt/index.html">Lwt programming guide</a> and <code>Eliom_bus</code>.</p><pre class="language-ocaml"><code>let launch_client_canvas bus image_elt canvas_elt slider =
+  Lwt.cancel drawing_thread</code></pre><p><code>Lwt.cancel t</code> stops thread t. In this case it also closes the bus on which t is listening. For more informations see the <a href="./../../lwt/latest/lwt/index.html">Lwt programming guide</a> and <a href="./../../eliom/12.1/eliom.server/Eliom_bus/index.html"><code>Eliom_bus</code></a>.</p><pre class="language-ocaml"><code>let launch_client_canvas bus image_elt canvas_elt slider =
   let canvas = Html.To_dom.of_canvas canvas_elt in
   let ctx = canvas##(getContext (Dom_html._2d_)) in
   ctx##.lineCap := Js.string &quot;round&quot;;
@@ -511,8 +511,8 @@ let make_page body =
 let () = My_app.register ~service:main_service
   (fun () () -&gt;
     make_page [h1 [txt &quot;Welcome to Multigraffiti&quot;];
-	       choose_drawing_form ()])</code></pre><aside class="concept"><p><b>Concept: Global node and scripts</b></p><p>Sometimes we need to control when a script is loaded and reloaded on page change. Since clicking on links in an Eliom application do not reload the entire page, already loaded libraries stay loaded. But if we simply add a script to each page, it will be loaded each time. We usually don't want that.</p><p>Using <code>val
-Eliom_content.Html.Id.create_global_elt</code> we can create an xml node manipulated 'by reference'. If a reference to a script node is included in a page, it will only be loaded the first time it appears in the header. This is the case for <code>oclosure_script</code> above.</p></aside><h4 id="graffiti.eliom"><code>graffiti.eliom</code></h4><p>Here is the code that mixes client and server parts.</p><p>We first open the corresponding modules for each parts of the application.</p><pre class="language-ocaml"><code>[%%shared
+	       choose_drawing_form ()])</code></pre><aside class="concept"><p><b>Concept: Global node and scripts</b></p><p>Sometimes we need to control when a script is loaded and reloaded on page change. Since clicking on links in an Eliom application do not reload the entire page, already loaded libraries stay loaded. But if we simply add a script to each page, it will be loaded each time. We usually don't want that.</p><p>Using <a href="./../../eliom/12.1/eliom.server/Eliom_content/Html/Id/index.html#val-create_global_elt"><code>val
+Eliom_content.Html.Id.create_global_elt</code></a> we can create an xml node manipulated 'by reference'. If a reference to a script node is included in a page, it will only be loaded the first time it appears in the header. This is the case for <code>oclosure_script</code> above.</p></aside><h4 id="graffiti.eliom"><code>graffiti.eliom</code></h4><p>Here is the code that mixes client and server parts.</p><p>We first open the corresponding modules for each parts of the application.</p><pre class="language-ocaml"><code>[%%shared
     open Eliom_content.Html.D
     open Common
 ]
@@ -527,7 +527,7 @@ open Server</code></pre><p>And then we define a function initializing the client
      in
      Eliom_client.onunload (fun () -&gt; stop_drawing canceller; None)
      : unit)
-  ]</code></pre><p>The function registered by <code>Eliom_service.onunload</code> will be called when the page change inside the application.</p><p>And we finally register the service sending a drawing:</p><pre class="language-ocaml"><code>let counter = ref 0
+  ]</code></pre><p>The function registered by <a href="./../../eliom/12.1/eliom.client/Eliom_client/index.html#val-onunload"><code>Eliom_client.onunload</code></a> will be called when the page change inside the application.</p><p>And we finally register the service sending a drawing:</p><pre class="language-ocaml"><code>let counter = ref 0
 
 let () =
   My_app.register ~service:multigraffiti_service (fun name () -&gt;

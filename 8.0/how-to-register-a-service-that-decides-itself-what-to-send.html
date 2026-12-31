@@ -311,7 +311,7 @@
       </nav>
       <article class="rightcol">
         
-        <h1 id="how-to-register-a-service-that-decides-itself-what-to-send?">How to register a service that decides itself what to send?</h1><p>Use <code>Eliom_registration.Any</code>.</p><p>In the following example, we send an Html page or a redirection:</p><pre class="language-ocaml"><code>let send_any =
+        <h1 id="how-to-register-a-service-that-decides-itself-what-to-send?">How to register a service that decides itself what to send?</h1><p>Use <a href="./../../eliom/12.1/eliom.server/Eliom_registration/Any/index.html"><code>Eliom_registration.Any</code></a>.</p><p>In the following example, we send an Html page or a redirection:</p><pre class="language-ocaml"><code>let send_any =
   Eliom_registration.Any.create
     ~path:(Eliom_service.Path [&quot;any&quot;])
     ~meth:(Eliom_service.Get (string &quot;s&quot;))

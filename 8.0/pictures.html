@@ -378,8 +378,8 @@ let save_image_box name =
          [p [Html.D.Form.input ~input_type:`Hidden ~name:param_name
               ~value:name Html.D.Form.string;
              Html.D.Form.button_no_value ~button_type:`Submit [txt &quot;save&quot;]]])
-       ())</code></pre><p>We find the url of the images with <code>Eliom_service.static_dir</code>. It is a service taking file path as parameter, serving the content of the static directory. We use <code>val
-Eliom_uri.make_string_uri</code> to get the url as a string.</p><pre class="language-ocaml"><code>let feed_service =
+       ())</code></pre><p>We find the url of the images with <a href="./../../eliom/12.1/eliom.server/Eliom_service/index.html#val-static_dir"><code>Eliom_service.static_dir</code></a>. It is a service taking file path as parameter, serving the content of the static directory. We use <a href="./../../eliom/12.1/eliom.server/Eliom_uri/index.html#val-make_string_uri"><code>val
+Eliom_uri.make_string_uri</code></a> to get the url as a string.</p><pre class="language-ocaml"><code>let feed_service =
   Eliom_service.create
     ~path:(Eliom_service.Path [&quot;feed&quot;])
     ~meth:(Eliom_service.Get (Eliom_parameter.string &quot;name&quot;))

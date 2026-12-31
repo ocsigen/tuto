@@ -311,7 +311,7 @@
       </nav>
       <article class="rightcol">
         
-        <h1 id="reactive-media-player">Reactive Media Player</h1><p>You should read the <a href="music.html" title="music">Playing Music</a> tutorial before this one.</p><p>Since version 4, Eliom embeds the <a href="http://erratique.ch/logiciel/react">React</a> library in order to provide reactive HTML elements (<code>Eliom_content.Html.R</code>).</p><p>The final Eliom code is available <a href="files/tutorial/chapter3/reactive_media_player/reactive_media_player.eliom">for download</a>.</p>
+        <h1 id="reactive-media-player">Reactive Media Player</h1><p>You should read the <a href="music.html" title="music">Playing Music</a> tutorial before this one.</p><p>Since version 4, Eliom embeds the <a href="http://erratique.ch/logiciel/react">React</a> library in order to provide reactive HTML elements (<a href="./../../eliom/12.1/eliom.server/Eliom_content/Html/R/index.html"><code>Eliom_content.Html.R</code></a>).</p><p>The final Eliom code is available <a href="files/tutorial/chapter3/reactive_media_player/reactive_media_player.eliom">for download</a>.</p>
 <h2 id="basics">Basics</h2><p>A reactive element, or more generally a reactive value, depends on the current value of a signal. For instance :</p><pre class="language-ocaml shared"><code>[%%shared
 open Eliom_content
 open Html
@@ -419,7 +419,7 @@ let%client unblock_s, set_unblock_s = React.S.create true</code></pre><pre class
            ))
      : unit)
   ] in
-  d_input</code></pre><aside class="concept"><p><b>Concept: Reactive attributes and React.S.on</b></p><p>The function <code>R.a_value</code> (under <code>Eliom_content.Html</code>) is a reactive attribute value. <code>React.S.on c d s</code> is equal to <code>s</code> when <code>c</code> is true, otherwise it is equal to <code>d</code> (in case <code>c</code> has never been true). Which means we update the attribute value of our input only if unblock is true.</p></aside><p>To end this tutorial, you can add a <code>progress_bar ()</code> call inside the div containing play and pause. We also need a mechanism which emits the <code>progress_s</code> signal. We modify the media tag with an eventhandler on <code>timeupdate</code>.</p><pre class="language-ocaml server"><code>let media_tag () =
+  d_input</code></pre><aside class="concept"><p><b>Concept: Reactive attributes and React.S.on</b></p><p>The function <code>R.a_value</code> (under <a href="./../../eliom/12.1/eliom.server/Eliom_content/Html/index.html"><code>Eliom_content.Html</code></a>) is a reactive attribute value. <code>React.S.on c d s</code> is equal to <code>s</code> when <code>c</code> is true, otherwise it is equal to <code>d</code> (in case <code>c</code> has never been true). Which means we update the attribute value of our input only if unblock is true.</p></aside><p>To end this tutorial, you can add a <code>progress_bar ()</code> call inside the div containing play and pause. We also need a mechanism which emits the <code>progress_s</code> signal. We modify the media tag with an eventhandler on <code>timeupdate</code>.</p><pre class="language-ocaml server"><code>let media_tag () =
   let media = D.(audio ~src:media_uri [txt &quot;alt&quot;]) in
   let _ = [%client
     (Lwt.async (fun () -&gt;

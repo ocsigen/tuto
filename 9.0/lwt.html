@@ -231,7 +231,7 @@ and* () = g () in
   | v :: r -&gt;
       let* v' = f v in
       let* l' = map_serial f r in
-      Lwt.return (v' :: l')</code></pre><h2 id="more-documentation">More documentation</h2><p>Have a look at <a href="./../../lwt/latest/lwt/index.html">Lwt&#x27;s manual</a> for more details about Lwt. You will learn how to handle exceptions (using <code>raise</code>, <code>Lwt.catch</code>, and <code>Lwt.reraise</code> in the catch-all case; <code>Lwt.fail</code> is only needed to create a rejected promise without raising). You will also learn for example how to create a thread that waits until it is awakened (using <code>Lwt.wait</code> and <code>Lwt.wakeup</code>).</p>
+      Lwt.return (v' :: l')</code></pre><h2 id="more-documentation">More documentation</h2><p>Have a look at <a href="./../../lwt/latest/lwt/index.html">Lwt's manual</a> for more details about Lwt. You will learn how to handle exceptions (using <code>raise</code>, <code>Lwt.catch</code>, and <code>Lwt.reraise</code> in the catch-all case; <code>Lwt.fail</code> is only needed to create a rejected promise without raising). You will also learn for example how to create a thread that waits until it is awakened (using <code>Lwt.wait</code> and <code>Lwt.wakeup</code>).</p>
       </article>
     </div>
   </div>

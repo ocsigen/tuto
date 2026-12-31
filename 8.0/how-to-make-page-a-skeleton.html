@@ -317,7 +317,7 @@
     (html
        (head (title (txt &quot;Page Title&quot;)) [])
        (body body_content)))</code></pre><p>So when you define your pages, you just call this skeleton with the content of the page as an argument:</p><pre class="language-ocaml"><code>  Example.register ~service:main
-    (fun () () -&gt; skeleton [p [txt &quot;Hello World!&quot;]])</code></pre><p>This method can also be adapted to add elements on all your pages, like a header, a footer and a menu.</p><p>Module <code>Eliom_tools</code> has a predefined function for this:</p><pre class="language-ocaml"><code>Eliom_tools.D.html
+    (fun () () -&gt; skeleton [p [txt &quot;Hello World!&quot;]])</code></pre><p>This method can also be adapted to add elements on all your pages, like a header, a footer and a menu.</p><p>Module <a href="./../../eliom/12.1/eliom.server/Eliom_tools/index.html"><code>Eliom_tools</code></a> has a predefined function for this:</p><pre class="language-ocaml"><code>Eliom_tools.D.html
   ~title:&quot;ex&quot;
   ~css:[[&quot;css&quot;; &quot;ex.css&quot;]]
   (body [h2 [txt &quot;Welcome to Ocsigen!&quot;]]</code></pre>

@@ -324,7 +324,7 @@
       raise (Ocsigen_extensions.Error_in_config_file
                (&quot;Unexpected content inside config&quot;))</code></pre><p>This will add a mandatory child to the eliom tag in the configuration file:</p><pre>&lt;eliom module=&quot;path/to/your/module.cma&quot;&gt;
   &lt;staticdir&gt;/tmp/static&lt;/staticdir&gt;
-&lt;/eliom&gt;</pre><h2 id="new-interface">New interface</h2><p>From Eliom 4.0 it is much easier to define configuration file extension. Have a look at module <code>Eliom_config</code>. For instance, here is how you can add an element &quot;&lt;ldap&gt;&quot; in the configuration file to store a list of LDAP servers your application interacts with.</p><pre class="language-ocaml"><code>
+&lt;/eliom&gt;</pre><h2 id="new-interface">New interface</h2><p>From Eliom 4.0 it is much easier to define configuration file extension. Have a look at module <a href="./../../eliom/12.1/eliom.server/Eliom_config/index.html"><code>Eliom_config</code></a>. For instance, here is how you can add an element &quot;&lt;ldap&gt;&quot; in the configuration file to store a list of LDAP servers your application interacts with.</p><pre class="language-ocaml"><code>
 (** An LDAP server is characterized by an host and a port. *)
 type ldap_configuration = {
   mutable host : string;

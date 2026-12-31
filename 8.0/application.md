@@ -554,8 +554,7 @@ Eliom provides multiple ways for the server to send unsolicited data to the clie
 Eliom_react` allows sending [React events](http://erratique.ch/software/react/doc/React) from the server to the client, and conversely.
 - `type
 Eliom_comet.Channel.t` are one-way communication channels allowing finer-grained control. It allows sending `Lwt_stream` to the client. `Eliom_react` and `Eliom_bus` are implemented over `Eliom_comet`.
-It is possible to control the idle behaviour with module `module
-Eliom_comet.Configuration`.
+It is possible to control the idle behaviour with module `Eliom_comet.Configuration`.
 
 ### Color and size of the brush
 
@@ -643,7 +642,7 @@ let%client init_client ~cp_sig () =
   in
 ...
 ```
-Finally, we need to add a stylesheet in the headers of our page with function `Eliom_tools.D.css_link`:
+Finally, we need to add a stylesheet in the headers of our page with function `Eliom_content.Html.D.css_link`:
 
 ```ocaml
 let%server page () =

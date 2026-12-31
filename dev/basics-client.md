@@ -6,6 +6,8 @@ This page shows how to do this with the libraries of the Ocsigen project. You ca
 
 If you also write the server, read the [Client-server application programming guide](./basics.md) instead: with Eliom, client and server can be one single program. Most of what you will learn here remains true there.
 
+To see what you can do, take this [guided tour](https://ocsigen.org/client-only-examples/): nine pages to play with, each with its code. The tour itself is a client-side only program, published as static files.
+
 ## What do I need?
 
 | --- | --- | --- |

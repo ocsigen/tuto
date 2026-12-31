@@ -10,18 +10,14 @@ To see what you can do, take this [guided tour](https://ocsigen.org/client-only-
 
 ## What do I need?
 
-| --- | --- | --- |
-| **You want to...** | **Library** | **Size** |
-| build HTML and react to events | `js_of_ocaml-tyxml`, `js_of_ocaml-lwt` | 60 kB |
-| ... with Eliom's tools: change the page easily, call Web APIs with typed parameters, write several pages | `eliom.client` | 130 to 140 kB |
-| ... with ready-made widgets | `ocsigen-toolkit.client` | 170 to 190 kB |
-The sizes are those of small programs, compiled to JavaScript in release mode and compressed with gzip. They include the OCaml runtime and the standard library.
-
+| --- | --- |
+| **You want to...** | **Library** |
+| build HTML and react to events | `js_of_ocaml-tyxml`, `js_of_ocaml-lwt` |
+| ... with Eliom's tools: change the page easily, call Web APIs with typed parameters, write several pages | `eliom.client` |
+| ... with ready-made widgets | `ocsigen-toolkit.client` |
 This guide assumes that you know the *OCaml* language and the basics of *Lwt*, the concurrent programming library (read this [short tutorial](./lwt.md)). It uses the operators of `Lwt.Syntax`: `let* x = p in e` waits for the result `x` of promise `p`, and then runs `e`.
 
 The repository [client-only-examples](https://github.com/ocsigen/client-only-examples) contains more than twenty small programs on the same subjects, ready to compile.
-
-**Note:** from section [Eliom's HTML](./#eliom_html) on, you need the development version of Eliom.
 
 ## A first program
 
@@ -72,6 +68,8 @@ let content =
 
 let () = Register.body [content]
 ```
+The first line opens module `Tyxml_js` of library `js_of_ocaml-tyxml`. Two of its modules are used here: `Html` builds typed HTML elements, and `Register` puts them in the page.
+
 Run `dune build`, and open `_build/default/index.html` in your browser.
 
 `Register.body` adds elements at the end of the page. The next sections define other elements: write them before this line, and add them to its list, for example `Register.body [content; greeting; counter; status]`. To put a widget in an existing Web site, use `Register.id "my-widget" [...]`, which adds the elements to the one that has this `id`.
@@ -122,7 +120,7 @@ Texts are data, never HTML code: a text that comes from a user cannot inject a s
 If you prefer the HTML syntax, use the `ppx of TyXML` which checks it in the same way. Install package `tyxml-ppx`, and add it to the `pps` in file `dune`:
 
 ```ocaml
-let item s = [%html "<li class='item'>" [Html.txt s] "</li>"]
+let item s = [%html {|<li class="item">|} [Html.txt s] {|</li>|}]
 ```
 Module `Tyxml_js.Svg` does the same for SVG pictures.
 
@@ -140,7 +138,7 @@ let clear () =
   input##.value := Js.string "";
   input##focus
 ```
-Js\_of\_ocaml does not hide that JavaScript strings are not OCaml strings: convert them with `Js.string` and `Js.to_string`. The types of the browser's objects are in module `Js_of_ocaml.Dom_html`.
+JavaScript strings and OCaml strings have different types: `Js.string` converts an OCaml string to a JavaScript string, and `Js.to_string` does the opposite. The types of the browser's objects are in module [`Js_of_ocaml.Dom_html`](https://ocsigen.org/js_of_ocaml/dev/js_of_ocaml/Js_of_ocaml/Dom_html/index.html).
 
 ## Events
 
@@ -166,7 +164,7 @@ let counter =
 
 Handlers become hard to follow when an interaction has several steps: each handler must find out, from global variables, what happened before it.
 
-Module `Js_of_ocaml_lwt.Lwt_js_events` takes another point of view: an event is something that you *wait for*. For each event, it has a function that returns a promise. For example, `click elt` completes at the next click on `elt`, with the event as its value. A sequence of events is then a sequence of instructions:
+Module [`Js_of_ocaml_lwt.Lwt_js_events`](https://ocsigen.org/js_of_ocaml/dev/js_of_ocaml-lwt/Js_of_ocaml_lwt/Lwt_js_events/index.html) takes another point of view: an event is something that you *wait for*. For each event, it has a function that returns a promise. For example, `click elt` completes at the next click on `elt`, with the event as its value. A sequence of events is then a sequence of instructions:
 
 ```ocaml
 open Js_of_ocaml_lwt
@@ -197,7 +195,7 @@ let () =
 
 ### Loops
 
-`click` waits for one click. To handle all of them, use `clicks`: with an `s`, each function is a loop, which calls a handler for each event. The handler returns a promise.
+`click` waits for one click. To handle all of them, use `clicks`: with an `s`, each function is a loop, which calls a handler for each event. The handler takes the event and the loop itself (the promise that `clicks` returns), and returns a promise. The second argument is there to stop the loop: see example `three_clicks` below.
 
 ```ocaml
 let start_button = Html.(button [txt "Start a slow task"])
@@ -226,7 +224,7 @@ For example, this loop handles the input of a search field when the user has sto
 ```ocaml
 let () =
   let elt = To_dom.of_input field in
-  let search _event _promise =
+  let search _event _loop =
     set_status ("Searching " ^ Js.to_string elt##.value);
     Lwt.return_unit
   in
@@ -369,10 +367,10 @@ Use signals for the state of your application, when several parts of the page de
 
 ## Eliom's HTML
 
-Eliom is a client-server framework, but its client library also works in a page that was not sent by an Eliom server. This is the *standalone mode*. Until it is released, install the development version:
+Eliom is a client-server framework, but its client library also works in a page that was not sent by an Eliom server. This is the *standalone mode*. Install Eliom:
 
 ```
-opam pin add eliom https://github.com/ocsigen/eliom.git
+opam install eliom
 ```
 There is nothing to configure. Start a new program, with `eliom.client` as only library in file `dune` (keep `js_of_ocaml-ppx`), and with module `Eliom.Content.Html` instead of `Tyxml_js`:
 
@@ -398,12 +396,12 @@ let () =
 What changes:
 
 - Module `Manip` changes the page without conversion to DOM nodes: append or remove elements, replace their content, change their classes, etc.
-- There are two sorts of elements. Create an element with module `D` when you want to refer to it later, for example with `Manip`: it always denotes the same node of the page. Use module `F` otherwise.
+- There are two sorts of elements. An element of module `D` is one DOM node, always the same: use it if you refer to the element later, with `Manip` or `To_dom`. An element of module `F` is only a description: each use creates a new node. Use `F` for all the other elements.
 - Event handlers return `unit`. Call `Dom.preventDefault event` to cancel the default action of the browser.
 - Reactive elements are in module `R`: `R.txt`, `R.ul`, etc.
 The sections above remain valid: `To_dom.of_button` and the other functions give you a DOM node for `Lwt_js_events`, and signals are the same.
 
-A program that uses Eliom is about twice as big as the previous ones. It is worth it if you need one of the next sections: widgets, typed calls to Web APIs, or several pages. Read more in the manual, about `HTML with Eliom` and the `standalone mode`.
+Read more in the manual about `HTML with Eliom` and the `standalone mode`.
 
 ## Widgets: Ocsigen Toolkit
 
@@ -459,19 +457,19 @@ Here are the main widgets. The examples show how to use each of them:
 
 | --- | --- |
 | **Widgets** | **Use** |
-| `Ot.Popup`, `Ot.Tip` | modal windows, questions, tooltips |
-| `Ot.Spinner` | content that takes time |
-| `Ot.Form`, `Ot.Toggle`, `Ot.Range` | inputs with signals, password field |
-| `Ot.Calendar`, `Ot.Time_picker`, `Ot.Color_picker` | date, time and colour |
-| `Ot.Carousel` | pages that you swipe, with bullets and buttons |
-| `Ot.Drawer`, `Ot.Tongue` | side menu, panel that slides from a side of the screen |
-| `Ot.Pulltorefresh` | pull a list down to refresh it |
-| `Ot.Picture_uploader` | choose, preview and crop a picture |
-| `Ot.Page_transition` | animation between two pages |
+| [`Ot.Popup`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Popup/index.html), [`Ot.Tip`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Tip/index.html) | modal windows, questions, tooltips |
+| [`Ot.Spinner`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Spinner/index.html) | content that takes time |
+| [`Ot.Form`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Form/index.html), [`Ot.Toggle`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Toggle/index.html), [`Ot.Range`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Range/index.html) | inputs with signals, password field |
+| [`Ot.Calendar`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Calendar/index.html), [`Ot.Time_picker`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Time_picker/index.html), [`Ot.Color_picker`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Color_picker/index.html) | date, time and colour |
+| [`Ot.Carousel`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Carousel/index.html) | pages that you swipe, with bullets and buttons |
+| [`Ot.Drawer`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Drawer/index.html), [`Ot.Tongue`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Tongue/index.html) | side menu, panel that slides from a side of the screen |
+| [`Ot.Pulltorefresh`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Pulltorefresh/index.html) | pull a list down to refresh it |
+| [`Ot.Picture_uploader`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Picture_uploader/index.html) | choose, preview and crop a picture |
+| [`Ot.Page_transition`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Page_transition/index.html) | animation between two pages |
 
 ## Calling a Web API
 
-In Eliom, a *service* is a typed description of a URL and its parameters. `Eliom.Service.extern` describes a service of another server. Here, the search page of a Web site, with one parameter `q`:
+In Eliom, a *service* is a typed description of a URL and its parameters. [`Eliom.Service.extern`](https://ocsigen.org/eliom/dev/eliom.client/Eliom/Service/index.html#val-extern) describes a service of another server. Here, the search page of a Web site, with one parameter `q`:
 
 ```ocaml
 let search =
@@ -654,7 +652,7 @@ let on_key f =
       in
       Eliom.Client.onunload (fun () -> Lwt.cancel loop))
 ```
-For an animation between the pages, see `Ot.Page_transition` and example `21-ot-page-transition`.
+For an animation between the pages, see [`Ot.Page_transition`](https://ocsigen.org/ocsigen-toolkit/dev/ocsigen-toolkit.client/Ot/Page_transition/index.html) and example `21-ot-page-transition`.
 
 ## A complete application
 

@@ -105,11 +105,11 @@ puts them in the page.
 
 Run [dune build], and open [_build/default/index.html] in your browser.
 
-[Register.body] adds elements at the end of the page. The next sections define
-other elements: write them before this line, and add them to its list, for
-example [Register.body [content; greeting; counter; status]]. To put a widget
-in an existing Web site, use [Register.id "my-widget" [...]], which adds the
-elements to the one that has this [id].
+[Register.body] adds elements at the end of the page. The next three sections
+define other elements. Write them before this line, and add them to its list:
+each section says which ones. To put a widget in an existing Web site, use
+[Register.id "my-widget" [...]], which adds the elements to the one that has
+this [id].
 
 If something goes wrong, look at the console of the browser: exceptions are
 displayed there, as well as the output of [print_endline].
@@ -155,6 +155,8 @@ let greeting =
       ])
 ]}
 
+Add [greeting] to the list of [Register.body].
+
 Invalid HTML does not compile. For example, a list cannot contain a
 paragraph directly:
 
@@ -177,6 +179,9 @@ the [pps] in file [dune]:
 let item s = [%html {|<li class="item">|} [Html.txt s] {|</li>|}]
 ]}
 
+This [item] is an element [li]: to see it, add
+[Html.ul [item "typed"; item "checked"]] to the list of [Register.body].
+
 Module [Tyxml_js.Svg] does the same for SVG pictures.
 
 {2 From TyXML to the DOM}
@@ -197,6 +202,8 @@ let clear () =
   input##.value := Js.string "";
   input##focus
 ]}
+
+Add [field] to the list of [Register.body].
 
 JavaScript strings and OCaml strings have different types: [Js.string] converts
 an OCaml string to a JavaScript string, and [Js.to_string] does the opposite.
@@ -229,6 +236,8 @@ let counter =
   Html.(
     p [button ~a:[a_onclick increment] [txt "Click me"]; txt " "; display])
 ]}
+
+Add [counter] to the list of [Register.body].
 
 {2 Events as promises: [Lwt_js_events]}
 
@@ -274,7 +283,7 @@ let () =
 
 {2 Loops}
 
-[click] waits for one click. To handle all of them, use [clicks]: with an
+[click] waits for one click. To handle the next ones too, use [clicks]: with an
 [s], each function is a loop, which calls a handler for each event. The
 handler takes the event and the loop itself (the promise that [clicks] returns),
 and returns a promise. The second argument is there to stop the loop: see
@@ -294,6 +303,8 @@ let () =
           button##.disabled := Js._false;
           Lwt.return_unit))
 ]}
+
+Add [start_button] to the list of [Register.body].
 
 What happens if the user clicks while the handler is still running? You choose:
 
@@ -319,6 +330,8 @@ let () =
       Lwt_js_events.limited_loop Lwt_js_events.input ~elapsed_time:0.3 elt
         search)
 ]}
+
+Type in the field: the message appears when you stop.
 
 Three things to know about handlers:
 - To cancel the default action of the browser, call [Dom.preventDefault event]
@@ -384,12 +397,20 @@ let drag elt start =
 let draggable elt =
   Lwt.async (fun () ->
       Lwt_js_events.pointerdowns elt (fun event _ -> drag elt event))
+
+let box =
+  Html.(
+    div
+      ~a:[a_style "position: absolute; touch-action: none; background: gold"]
+      [txt "Drag me"])
+
+let () = draggable (To_dom.of_div box)
 ]}
 
-All the state of the interaction ([x0], [left]...) is in local variables. The
-element must have a CSS position, such as [position: absolute], and
-[touch-action: none] for touch screens. Example [22-drag] also handles
-several fingers.
+Add [box] to the list of [Register.body]. The element must have a CSS position,
+such as [position: absolute], and [touch-action: none] for touch screens. All the
+state of the interaction ([x0], [left]...) is in local variables. Example
+[22-drag] also handles several fingers.
 
 You can also stop a loop yourself. It is a promise, so [Lwt.cancel] works, and
 the handler gets it as second argument. The promise then fails with
@@ -463,6 +484,8 @@ let counter =
       ])
 ]}
 
+This [counter] replaces the first one in the page.
+
 {2 Reactive lists}
 
 If you build a list of elements with [React.S.map], all of them are created
@@ -478,7 +501,15 @@ let add_task s = ReactiveData.RList.snoc s handle
 let task_list =
   R.Html.ul
     (ReactiveData.RList.map (fun task -> Html.(li [txt task])) tasks)
+
+let add_button =
+  Html.(
+    button
+      ~a:[a_onclick (fun _ -> add_task "Another task"; true)]
+      [txt "Add a task"])
 ]}
+
+Add [task_list] and [add_button] to the list of [Register.body].
 
 If you have a signal of type ['a list React.S.t], [RList.from_signal] converts
 it, and computes the differences.
@@ -506,6 +537,7 @@ disable a button, append a line, move an element during a drag.
 {1:eliom_html Eliom's HTML}
 {%wodoc:end%}
 
+The next sections use Eliom: widgets, typed calls to Web APIs, and several pages.
 Eliom is a client-server framework, but its client library also works in a page
 that was not sent by an Eliom server. This is the {e standalone mode}. Install
 Eliom:
@@ -513,9 +545,10 @@ Eliom:
 opam install eliom
 v}
 
-There is nothing to configure. Start a new program, with [eliom.client] as
-only library in file [dune] (keep [js_of_ocaml-ppx]), and with module
-[Eliom.Content.Html] instead of [Tyxml_js]:
+There is nothing to configure. Start a new program: copy [dune-project], [dune]
+and [index.html] of the first program to a new directory. In file [dune],
+[eliom.client] is now the only library: keep the other lines. In [main.ml],
+module [Eliom.Content.Html] replaces [Tyxml_js]:
 
 {@ocaml[
 open Js_of_ocaml
@@ -563,8 +596,10 @@ Read more in the manual about
 {%wodoc:end%}
 
 {{!/ocsigen-toolkit/page-index}Ocsigen Toolkit} is a library of widgets for
-computers and touch screens. Install package [ocsigen-toolkit], and use
-library [ocsigen-toolkit.client].
+computers and touch screens. Install package [ocsigen-toolkit], and add
+[ocsigen-toolkit.client] to the libraries in file [dune]. The examples of this
+section and of the next one continue the program above: add them at the end of
+[main.ml].
 
 Most widgets have a style sheet. They are in directory [css] of the package
 ([opam var ocsigen-toolkit:share]). Copy the ones you need into a directory
@@ -593,6 +628,11 @@ let delete_button delete =
   F.button
     ~a:[F.a_onclick (fun _ -> Lwt.async (fun () -> ask_before_deleting delete))]
     [F.txt "Delete"]
+
+let () =
+  let item = D.p [F.txt "An item "] in
+  Manip.appendChild item (delete_button (fun () -> Manip.removeSelf item));
+  Manip.appendToBody item
 ]}
 
 A spinner is displayed during a computation, then replaced by its result:
@@ -661,6 +701,8 @@ let form =
       [ F.Form.input ~input_type:`Text ~name:q F.Form.string
       ; F.Form.input ~input_type:`Submit ~value:"Search" F.Form.string
       ])
+
+let () = Manip.appendChildren (Manip.Elt.body ()) [link; form]
 ]}
 
 {2 Requests}
@@ -788,9 +830,15 @@ as strings.
 An application often has several pages, with their own URLs: the user can
 bookmark them, open them in another tab, and use the back button. Module
 [Eliom.Standalone.Service] creates services that the client program implements
-itself:
+itself.
+
+Start a new program, with the same files [dune-project], [dune] and
+[index.html]. File [main.ml] begins with the two services:
 
 {@ocaml[
+open Js_of_ocaml
+open Eliom.Content.Html
+
 module Service = Eliom.Standalone.Service
 
 let home =
@@ -846,11 +894,19 @@ the address bar, and your variables and signals keep their values. A link
 with a wrong parameter, or to a page that does not exist, does not compile.
 
 Open this program through a Web server: from the file system, the URL does not
-change. To reload the page of a service, the server needs the configuration of
-section {{!section:deploy}Putting it online}.
+change. For example, with Ocsigen Server:
+{v
+opam install ocsigenserver
+ocsigenserver --serve _build/default
+v}
+and open [http://localhost:8080/] (use option [-P] for another port). To reload
+the page of a service, the server needs the configuration of section
+{{!section:deploy}Putting it online}.
 
 From your code, go to another page with [Eliom.Client.change_page], which
-returns a promise:
+returns a promise. Write this function and the next ones before the registration
+of the pages, and use them there: for example, add [show_button] to the content
+of the home page.
 
 {@ocaml[
 let show_item id _event =
@@ -972,6 +1028,8 @@ right page. With Ocsigen Server:
 <ocsigen>
   <server>
     <port>8080</port>
+    <logdir>log</logdir>
+    <commandpipe>log/command</commandpipe>
     <extension findlib-package="ocsigenserver.ext.staticmod"/>
     <extension findlib-package="ocsigenserver.ext.deflatemod"/>
     <host>
@@ -983,11 +1041,12 @@ right page. With Ocsigen Server:
 </ocsigen>
 v}
 
-Copy your files to a directory [www] next to this file, [myapp.conf], and start
-the server from this directory with [ocsigenserver -c myapp.conf]. The last
-line of [<host>] compresses the files. The server also answers with
-[index.html] when a file is missing: if a script or a style sheet does not
-load, check its URL.
+Save this file as [myapp.conf]. Next to it, create a directory [www] with your
+files, and an empty directory [log]. Start the server from this directory with
+[ocsigenserver -c myapp.conf]. It warns that the host has no default name: you
+can ignore this. The last line of [<host>] compresses the files. The server also
+answers with [index.html] when a file is missing: if a script or a style sheet
+does not load, check its URL.
 
 As this page is now served at several paths, use absolute URLs in it, also for
 the style sheets: [<script src="/main.bc.js" defer></script>]. And if your

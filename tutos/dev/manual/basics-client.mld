@@ -114,22 +114,8 @@ this [id].
 If something goes wrong, look at the console of the browser: exceptions are
 displayed there, as well as the output of [print_endline].
 
-{2 WebAssembly}
-
-The same program can be compiled to WebAssembly. Install
-[wasm_of_ocaml-compiler]. In file [dune], write [(modes js wasm)] and add
-[main.bc.wasm.js] to the [deps]. In [index.html], load [main.bc.wasm.js]
-instead of [main.bc.js]. Most browsers do not load WebAssembly
-from the file system, so you need a Web server, even on your computer. For
-example, with Ocsigen Server:
-{v
-opam install ocsigenserver
-ocsigenserver --serve _build/default
-v}
-and open [http://localhost:8080/].
-
-To learn more, read the manual of {{!/js_of_ocaml/page-index}Js_of_ocaml and
-Wasm_of_ocaml}.
+The same program also compiles to {{!section:wasm}WebAssembly}, without any
+change in the code.
 
 {%wodoc:end%}
 
@@ -1021,9 +1007,22 @@ let book_page id () =
 
 Compile with [dune build --profile release]: the default profile is for
 development, and its files are much bigger. Then copy [index.html],
-[main.bc.js] and your style sheets to any Web server. For WebAssembly, copy
-[main.bc.wasm.js] and the directory [main.bc.wasm.assets]. Make sure that the
-server compresses the files.
+[main.bc.js] and your style sheets from [_build/default] to any Web server. Make
+sure that the server compresses the files.
+
+{2:wasm WebAssembly}
+
+The same program can be compiled to WebAssembly. Install
+[wasm_of_ocaml-compiler]. In file [dune], write [(modes js wasm)] and add
+[main.bc.wasm.js] to the [deps]. In [index.html], load [main.bc.wasm.js]
+instead of [main.bc.js]. Then copy [main.bc.wasm.js] and the directory
+[main.bc.wasm.assets] to the Web server.
+
+Most browsers do not load WebAssembly from the file system. To try the program on
+your computer, use a Web server, as in section {{!section:pages}Several pages}.
+
+To learn more, read the manual of {{!/js_of_ocaml/page-index}Js_of_ocaml and
+Wasm_of_ocaml}.
 
 {2 Applications with several pages}
 

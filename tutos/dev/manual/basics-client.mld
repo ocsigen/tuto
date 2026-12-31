@@ -1,24 +1,50 @@
 {0 Client-side only programming guide}
 
-You can write a Web application entirely in OCaml without writing its
+You can write a Web application entirely in OCaml, without writing its
 server: a page that calls the Web API of somebody else, a tool that runs in
-the browser, a game, a widget in an existing Web site... Such a program is
-compiled to JavaScript or WebAssembly, and it can be hosted as static files
-by any Web server.
+the browser, a game, a widget in an existing Web site... The program is
+compiled to JavaScript or WebAssembly, and any Web server can host it as
+static files.
 
-This page shows how to do this with the libraries of the Ocsigen project.
-You can use them one by one, from typed HTML alone to a complete
-application with several pages.
+{%wodoc:div class="quickstart-block"%}
+{b See it first:} take the
+{{:https://ocsigen.org/client-only-examples/}guided tour}. It has nine pages to
+play with, each with its code. The tour itself is a client-side only program.
+{%wodoc:end%}
 
-If you also write the server, read the
-{{!page-basics}Client-server application programming guide} instead: with
-Eliom, client and server can be one single program. Most of what you will
-learn here remains true there.
+With the libraries of the Ocsigen project, the compiler checks your pages, and
+an interaction is a function that you read from top to bottom. Here is a game of
+reflexes, from section {{!section:events}Events}. [let*] waits for an event or a
+delay, like [await] in JavaScript. [pad] is the button of the game, and
+[set_status] displays a message:
 
-To see what you can do, take this
-{{:https://ocsigen.org/client-only-examples/}guided tour}: nine pages to play
-with, each with its code. The tour itself is a client-side only program,
-published as static files.
+{@ocaml[
+let rec game () =
+  let click () = Lwt_js_events.click (To_dom.of_button pad) in
+  let* _ = click () in
+  set_status "Wait...";
+  let* () = Lwt_js.sleep (1. +. Random.float 2.) in
+  set_status "Click now!";
+  let start = Unix.gettimeofday () in
+  let* _ = click () in
+  let time = Unix.gettimeofday () -. start in
+  set_status (Printf.sprintf "%.0f ms" (1000. *. time));
+  game ()
+]}
+
+In this guide, you will write:
+- {{!section:html}typed HTML}: a page that is not valid does not compile;
+- {{!section:events}interactions} written step by step, as in this game;
+- {{!section:reactive}reactive pages}, which follow your data;
+- {{!section:api}typed calls to Web APIs}, with {{!section:widgets}widgets} to
+  display the result;
+- an application with {{!section:pages}several pages}, whose links are checked
+  by the compiler.
+
+You can use these libraries one by one. If you also write the server, client and
+server can be {{!section:server}one single program}: read the
+{{!page-basics}Client-server application programming guide}. Most of what you
+will learn here remains true there.
 
 {%wodoc:section class="docblock"%}
 {%wodoc:header%}
@@ -105,31 +131,17 @@ puts them in the page.
 
 Run [dune build], and open [_build/default/index.html] in your browser.
 
-[Register.body] adds elements at the end of the page. The next sections define
-other elements: write them before this line, and add them to its list, for
-example [Register.body [content; greeting; counter; status]]. To put a widget
-in an existing Web site, use [Register.id "my-widget" [...]], which adds the
-elements to the one that has this [id].
+[Register.body] adds elements at the end of the page. The next three sections
+define other elements. Write them before this line, and add them to its list:
+each section says which ones. To put a widget in an existing Web site, use
+[Register.id "my-widget" [...]], which adds the elements to the one that has
+this [id].
 
 If something goes wrong, look at the console of the browser: exceptions are
 displayed there, as well as the output of [print_endline].
 
-{2 WebAssembly}
-
-The same program can be compiled to WebAssembly. Install
-[wasm_of_ocaml-compiler]. In file [dune], write [(modes js wasm)] and add
-[main.bc.wasm.js] to the [deps]. In [index.html], load [main.bc.wasm.js]
-instead of [main.bc.js]. Most browsers do not load WebAssembly
-from the file system, so you need a Web server, even on your computer. For
-example, with Ocsigen Server:
-{v
-opam install ocsigenserver
-ocsigenserver --serve _build/default
-v}
-and open [http://localhost:8080/].
-
-To learn more, read the manual of {{!/js_of_ocaml/page-index}Js_of_ocaml and
-Wasm_of_ocaml}.
+The same program also compiles to {{!section:wasm}WebAssembly}, without any
+change in the code.
 
 {%wodoc:end%}
 
@@ -155,6 +167,8 @@ let greeting =
       ])
 ]}
 
+Add [greeting] to the list of [Register.body].
+
 Invalid HTML does not compile. For example, a list cannot contain a
 paragraph directly:
 
@@ -177,6 +191,9 @@ the [pps] in file [dune]:
 let item s = [%html {|<li class="item">|} [Html.txt s] {|</li>|}]
 ]}
 
+This [item] is an element [li]: to see it, add
+[Html.ul [item "typed"; item "checked"]] to the list of [Register.body].
+
 Module [Tyxml_js.Svg] does the same for SVG pictures.
 
 {2 From TyXML to the DOM}
@@ -197,6 +214,8 @@ let clear () =
   input##.value := Js.string "";
   input##focus
 ]}
+
+Add [field] to the list of [Register.body].
 
 JavaScript strings and OCaml strings have different types: [Js.string] converts
 an OCaml string to a JavaScript string, and [Js.to_string] does the opposite.
@@ -230,6 +249,8 @@ let counter =
     p [button ~a:[a_onclick increment] [txt "Click me"]; txt " "; display])
 ]}
 
+Add [counter] to the list of [Register.body].
+
 {2 Events as promises: [Lwt_js_events]}
 
 Handlers become hard to follow when an interaction has several steps: each
@@ -240,7 +261,9 @@ Module
 takes another point of view: an event is something that you {e wait for}. For
 each event, it has a function that returns a promise. For example, [click elt]
 completes at the next click on [elt], with the event as its value. A sequence of
-events is then a sequence of instructions:
+events is then a sequence of instructions. Here is a game of reflexes: click on
+the button, wait for the signal, and click again as fast as you can. Function
+[Unix.gettimeofday] gives the time: add [unix] to the libraries.
 
 {@ocaml[
 open Js_of_ocaml_lwt
@@ -249,32 +272,35 @@ open Lwt.Syntax
 let status = Html.txt ""
 let set_status s = (To_dom.of_pcdata status)##.data := Js.string s
 
-let two_clicks first second =
-  let* _ = Lwt_js_events.click first in
-  set_status "Now click on the second button.";
-  let* _ = Lwt_js_events.click second in
-  set_status "Well done!";
-  let* () = Lwt_js.sleep 2. in
-  set_status "";
-  Lwt.return_unit
-]}
+let pad = Html.(button [txt "Play"])
 
-This is not a blocking program: during the [let*], the browser does its work,
-and other parts of your program run. Start such a function with [Lwt.async].
-[two_clicks] takes DOM nodes:
-
-{@ocaml[
-let first = Html.(button [txt "First"])
-let second = Html.(button [txt "Second"])
+let rec game () =
+  let click () = Lwt_js_events.click (To_dom.of_button pad) in
+  let* _ = click () in
+  set_status "Wait...";
+  let* () = Lwt_js.sleep (1. +. Random.float 2.) in
+  set_status "Click now!";
+  let start = Unix.gettimeofday () in
+  let* _ = click () in
+  let time = Unix.gettimeofday () -. start in
+  set_status (Printf.sprintf "%.0f ms" (1000. *. time));
+  game ()
 
 let () =
-  Lwt.async (fun () ->
-      two_clicks (To_dom.of_button first) (To_dom.of_button second))
+  Random.self_init ();
+  Lwt.async game
 ]}
+
+Add [pad] and [status] to the list of [Register.body].
+
+No variable says whether the player must wait or click: the state of the game is
+the line where the program is. This is not a blocking program: during the
+[let*], the browser does its work, and other parts of your program run. Start
+such a function with [Lwt.async].
 
 {2 Loops}
 
-[click] waits for one click. To handle all of them, use [clicks]: with an
+[click] waits for one click. To handle the next ones too, use [clicks]: with an
 [s], each function is a loop, which calls a handler for each event. The
 handler takes the event and the loop itself (the promise that [clicks] returns),
 and returns a promise. The second argument is there to stop the loop: see
@@ -294,6 +320,8 @@ let () =
           button##.disabled := Js._false;
           Lwt.return_unit))
 ]}
+
+Add [start_button] to the list of [Register.body].
 
 What happens if the user clicks while the handler is still running? You choose:
 
@@ -320,6 +348,8 @@ let () =
         search)
 ]}
 
+Type in the field: the message appears when you stop.
+
 Three things to know about handlers:
 - To cancel the default action of the browser, call [Dom.preventDefault event]
   {e before} the first [let*]. Afterwards, it is too late. In [buffered_loop]
@@ -337,10 +367,13 @@ Three things to know about handlers:
 
 [Lwt.pick] takes a list of promises. When the first one is completed, it
 {e cancels} the others. A cancelled event function or loop removes its
-handler from the page. This is all we need for drag and drop: move the
-element with the pointer, until the button is released. If the user presses
-Escape, or if the browser cancels the event (to scroll, for example), the
-element goes back to its place.
+handler from the page. For example, the game above could wait for the delay and
+for a click at the same time: if the click wins, the player was too early.
+
+[Lwt.pick] is also all we need for drag and drop: move the element with the
+pointer, until the button is released. If the user presses Escape, or if the
+browser cancels the event (to scroll, for example), the element goes back to its
+place.
 
 {@ocaml[
 let position event =
@@ -384,12 +417,20 @@ let drag elt start =
 let draggable elt =
   Lwt.async (fun () ->
       Lwt_js_events.pointerdowns elt (fun event _ -> drag elt event))
+
+let box =
+  Html.(
+    div
+      ~a:[a_style "position: absolute; touch-action: none; background: gold"]
+      [txt "Drag me"])
+
+let () = draggable (To_dom.of_div box)
 ]}
 
-All the state of the interaction ([x0], [left]...) is in local variables. The
-element must have a CSS position, such as [position: absolute], and
-[touch-action: none] for touch screens. Example [22-drag] also handles
-several fingers.
+Add [box] to the list of [Register.body]. The element must have a CSS position,
+such as [position: absolute], and [touch-action: none] for touch screens. All the
+state of the interaction ([x0], [left]...) is in local variables. Example
+[22-drag] also handles several fingers.
 
 You can also stop a loop yourself. It is a promise, so [Lwt.cancel] works, and
 the handler gets it as second argument. The promise then fails with
@@ -433,7 +474,8 @@ let parity =
 ]}
 
 Module [Tyxml_js.R] builds HTML from signals. The page is updated each time
-they change:
+they change. There is no virtual DOM: only the nodes that depend on the signal
+change.
 
 {@ocaml[
 let counter =
@@ -463,6 +505,8 @@ let counter =
       ])
 ]}
 
+This [counter] replaces the first one in the page.
+
 {2 Reactive lists}
 
 If you build a list of elements with [React.S.map], all of them are created
@@ -478,7 +522,15 @@ let add_task s = ReactiveData.RList.snoc s handle
 let task_list =
   R.Html.ul
     (ReactiveData.RList.map (fun task -> Html.(li [txt task])) tasks)
+
+let add_button =
+  Html.(
+    button
+      ~a:[a_onclick (fun _ -> add_task "Another task"; true)]
+      [txt "Add a task"])
 ]}
+
+Add [task_list] and [add_button] to the list of [Register.body].
 
 If you have a signal of type ['a list React.S.t], [RList.from_signal] converts
 it, and computes the differences.
@@ -506,6 +558,7 @@ disable a button, append a line, move an element during a drag.
 {1:eliom_html Eliom's HTML}
 {%wodoc:end%}
 
+The next sections use Eliom: widgets, typed calls to Web APIs, and several pages.
 Eliom is a client-server framework, but its client library also works in a page
 that was not sent by an Eliom server. This is the {e standalone mode}. Install
 Eliom:
@@ -513,9 +566,10 @@ Eliom:
 opam install eliom
 v}
 
-There is nothing to configure. Start a new program, with [eliom.client] as
-only library in file [dune] (keep [js_of_ocaml-ppx]), and with module
-[Eliom.Content.Html] instead of [Tyxml_js]:
+There is nothing to configure. Start a new program: copy [dune-project], [dune]
+and [index.html] of the first program to a new directory. In file [dune],
+[eliom.client] is now the only library: keep the other lines. In [main.ml],
+module [Eliom.Content.Html] replaces [Tyxml_js]:
 
 {@ocaml[
 open Js_of_ocaml
@@ -563,8 +617,10 @@ Read more in the manual about
 {%wodoc:end%}
 
 {{!/ocsigen-toolkit/page-index}Ocsigen Toolkit} is a library of widgets for
-computers and touch screens. Install package [ocsigen-toolkit], and use
-library [ocsigen-toolkit.client].
+computers and touch screens. Install package [ocsigen-toolkit], and add
+[ocsigen-toolkit.client] to the libraries in file [dune]. The examples of this
+section and of the next one continue the program above: add them at the end of
+[main.ml].
 
 Most widgets have a style sheet. They are in directory [css] of the package
 ([opam var ocsigen-toolkit:share]). Copy the ones you need into a directory
@@ -593,6 +649,11 @@ let delete_button delete =
   F.button
     ~a:[F.a_onclick (fun _ -> Lwt.async (fun () -> ask_before_deleting delete))]
     [F.txt "Delete"]
+
+let () =
+  let item = D.p [F.txt "An item "] in
+  Manip.appendChild item (delete_button (fun () -> Manip.removeSelf item));
+  Manip.appendToBody item
 ]}
 
 A spinner is displayed during a computation, then replaced by its result:
@@ -661,6 +722,8 @@ let form =
       [ F.Form.input ~input_type:`Text ~name:q F.Form.string
       ; F.Form.input ~input_type:`Submit ~value:"Search" F.Form.string
       ])
+
+let () = Manip.appendChildren (Manip.Elt.body ()) [link; form]
 ]}
 
 {2 Requests}
@@ -788,9 +851,15 @@ as strings.
 An application often has several pages, with their own URLs: the user can
 bookmark them, open them in another tab, and use the back button. Module
 [Eliom.Standalone.Service] creates services that the client program implements
-itself:
+itself.
+
+Start a new program, with the same files [dune-project], [dune] and
+[index.html]. File [main.ml] begins with the two services:
 
 {@ocaml[
+open Js_of_ocaml
+open Eliom.Content.Html
+
 module Service = Eliom.Standalone.Service
 
 let home =
@@ -843,14 +912,29 @@ begins with its directory.
 Links and forms to these services are the same as above, but they do not leave
 the program: they call the function and replace the page. The URL changes in
 the address bar, and your variables and signals keep their values. A link
-with a wrong parameter, or to a page that does not exist, does not compile.
+with a wrong parameter, or to a service that is not defined, does not compile:
+
+{v
+F.a ~service:item [F.txt "Item 42"] "42"
+                                    ^^^^
+Error: This constant has type string but an expression was expected of type
+         int
+v}
 
 Open this program through a Web server: from the file system, the URL does not
-change. To reload the page of a service, the server needs the configuration of
-section {{!section:deploy}Putting it online}.
+change. For example, with Ocsigen Server:
+{v
+opam install ocsigenserver
+ocsigenserver --serve _build/default
+v}
+and open [http://localhost:8080/] (use option [-P] for another port). To reload
+the page of a service, the server needs the configuration of section
+{{!section:deploy}Putting it online}.
 
 From your code, go to another page with [Eliom.Client.change_page], which
-returns a promise:
+returns a promise. Write this function and the next ones before the registration
+of the pages, and use them there: for example, add [show_button] to the content
+of the home page.
 
 {@ocaml[
 let show_item id _event =
@@ -957,9 +1041,22 @@ let book_page id () =
 
 Compile with [dune build --profile release]: the default profile is for
 development, and its files are much bigger. Then copy [index.html],
-[main.bc.js] and your style sheets to any Web server. For WebAssembly, copy
-[main.bc.wasm.js] and the directory [main.bc.wasm.assets]. Make sure that the
-server compresses the files.
+[main.bc.js] and your style sheets from [_build/default] to any Web server. Make
+sure that the server compresses the files.
+
+{2:wasm WebAssembly}
+
+The same program can be compiled to WebAssembly. Install
+[wasm_of_ocaml-compiler]. In file [dune], write [(modes js wasm)] and add
+[main.bc.wasm.js] to the [deps]. In [index.html], load [main.bc.wasm.js]
+instead of [main.bc.js]. Then copy [main.bc.wasm.js] and the directory
+[main.bc.wasm.assets] to the Web server.
+
+Most browsers do not load WebAssembly from the file system. To try the program on
+your computer, use a Web server, as in section {{!section:pages}Several pages}.
+
+To learn more, read the manual of {{!/js_of_ocaml/page-index}Js_of_ocaml and
+Wasm_of_ocaml}.
 
 {2 Applications with several pages}
 
@@ -972,6 +1069,8 @@ right page. With Ocsigen Server:
 <ocsigen>
   <server>
     <port>8080</port>
+    <logdir>log</logdir>
+    <commandpipe>log/command</commandpipe>
     <extension findlib-package="ocsigenserver.ext.staticmod"/>
     <extension findlib-package="ocsigenserver.ext.deflatemod"/>
     <host>
@@ -983,11 +1082,12 @@ right page. With Ocsigen Server:
 </ocsigen>
 v}
 
-Copy your files to a directory [www] next to this file, [myapp.conf], and start
-the server from this directory with [ocsigenserver -c myapp.conf]. The last
-line of [<host>] compresses the files. The server also answers with
-[index.html] when a file is missing: if a script or a style sheet does not
-load, check its URL.
+Save this file as [myapp.conf]. Next to it, create a directory [www] with your
+files, and an empty directory [log]. Start the server from this directory with
+[ocsigenserver -c myapp.conf]. It warns that the host has no default name: you
+can ignore this. The last line of [<host>] compresses the files. The server also
+answers with [index.html] when a file is missing: if a script or a style sheet
+does not load, check its URL.
 
 As this page is now served at several paths, use absolute URLs in it, also for
 the style sheets: [<script src="/main.bc.js" defer></script>]. And if your
@@ -1006,15 +1106,51 @@ In the configuration of Ocsigen Server, put the two [<static>] lines in
 
 {%wodoc:section class="docblock"%}
 {%wodoc:header%}
+{1:server And with a server?}
+{%wodoc:end%}
+
+If one day you write the server too, you keep most of this code: Eliom's HTML,
+widgets, signals, links, forms and the functions that build the pages are the
+same in a {{!page-basics}client-server Eliom application}. The main change is
+that the server creates the services, with [Eliom.Service.create]. Client and
+server are then one single program. For example, function [show_posts] above does
+not change, and [get_posts] becomes a function of the server:
+
+{@ocaml[
+type%shared post = {id : int; title : string} [@@deriving json]
+
+(* A function of the server... *)
+let%rpc get_posts (user : int) : post list Lwt.t =
+  Lwt.return
+    [ {id = 1; title = Printf.sprintf "First post of user %d" user}
+    ; {id = 2; title = "Computed by the server"} ]
+
+(* ... called from the browser *)
+let%client show_posts user =
+  let* posts = get_posts user in
+  let show ({id; title} : post) =
+    F.li [F.txt (Printf.sprintf "%d. %s" id title)]
+  in
+  Lwt.return [F.ul (List.map show posts)]
+]}
+
+There is no URL, no JSON and no decoder to write, and the compiler checks the
+call. The functions that build your pages can also run on both sides.
+
+{%wodoc:end%}
+
+{%wodoc:section class="docblock"%}
+{%wodoc:header%}
 {1 Going further}
 {%wodoc:end%}
 
-- If one day you write the server too, you can keep this code: HTML, widgets,
-  signals and services are the same in a
-  {{!page-basics}client-server Eliom application}. Pages can then be generated
-  on both sides, and the client calls OCaml functions of the server directly.
 - To write only a server, read the
   {{!page-"basics-server"}Server-side website programming guide}.
+- A client-server application can also become an Android and iOS application,
+  with the same code: read {{!page-mobile}Mobile applications with Ocsigen}.
+- For an application in several languages,
+  {{:https://github.com/ocsigen/ocsigen-i18n}ocsigen-i18n} turns your
+  translations into OCaml functions. A missing translation stops the build.
 - Reference manuals: {{!/js_of_ocaml/page-index}Js_of_ocaml},
   {{!/tyxml/page-index}TyXML}, {{!/lwt/page-index}Lwt},
   {{!/eliom/page-index}Eliom} and

@@ -3,6 +3,7 @@
 > Tutorials and how-to guides for Ocsigen: writing client/server Web and mobile applications in OCaml with Eliom and Ocsigen Start, from a first application to services, sessions, reactive pages and mobile apps.
 
 ## Manual
+- [Ocsigen tutorial](index.md)
 - [Introduction](intro.md)
 - [Client-server application programming guide](basics.md)
 - [Server-side website programming guide](basics-server.md)
@@ -22,4 +23,3 @@
 - [RESTful JSON API using Eliom](rest.md)
 - [Lightweight database using Ocsipersist](ocsipersist.md)
 - [How do I…? Questions and answers](faq.md)
-- [Ocsigen tutorial](index.md)

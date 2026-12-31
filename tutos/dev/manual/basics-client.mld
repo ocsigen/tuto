@@ -1,24 +1,50 @@
 {0 Client-side only programming guide}
 
-You can write a Web application entirely in OCaml without writing its
+You can write a Web application entirely in OCaml, without writing its
 server: a page that calls the Web API of somebody else, a tool that runs in
-the browser, a game, a widget in an existing Web site... Such a program is
-compiled to JavaScript or WebAssembly, and it can be hosted as static files
-by any Web server.
+the browser, a game, a widget in an existing Web site... The program is
+compiled to JavaScript or WebAssembly, and any Web server can host it as
+static files.
 
-This page shows how to do this with the libraries of the Ocsigen project.
-You can use them one by one, from typed HTML alone to a complete
-application with several pages.
+{%wodoc:div class="quickstart-block"%}
+{b See it first:} take the
+{{:https://ocsigen.org/client-only-examples/}guided tour}. It has nine pages to
+play with, each with its code. The tour itself is a client-side only program.
+{%wodoc:end%}
 
-If you also write the server, read the
-{{!page-basics}Client-server application programming guide} instead: with
-Eliom, client and server can be one single program. Most of what you will
-learn here remains true there.
+With the libraries of the Ocsigen project, the compiler checks your pages, and
+an interaction is a function that you read from top to bottom. Here is a game of
+reflexes, from section {{!section:events}Events}. [let*] waits for an event or a
+delay, like [await] in JavaScript. [pad] is the button of the game, and
+[set_status] displays a message:
 
-To see what you can do, take this
-{{:https://ocsigen.org/client-only-examples/}guided tour}: nine pages to play
-with, each with its code. The tour itself is a client-side only program,
-published as static files.
+{@ocaml[
+let rec game () =
+  let click () = Lwt_js_events.click (To_dom.of_button pad) in
+  let* _ = click () in
+  set_status "Wait...";
+  let* () = Lwt_js.sleep (1. +. Random.float 2.) in
+  set_status "Click now!";
+  let start = Unix.gettimeofday () in
+  let* _ = click () in
+  let time = Unix.gettimeofday () -. start in
+  set_status (Printf.sprintf "%.0f ms" (1000. *. time));
+  game ()
+]}
+
+In this guide, you will write:
+- {{!section:html}typed HTML}: a page that is not valid does not compile;
+- {{!section:events}interactions} written step by step, as in this game;
+- {{!section:reactive}reactive pages}, which follow your data;
+- {{!section:api}typed calls to Web APIs}, with {{!section:widgets}widgets} to
+  display the result;
+- an application with {{!section:pages}several pages}, whose links are checked
+  by the compiler.
+
+You can use these libraries one by one. If you also write the server, client and
+server can be {{!section:server}one single program}: read the
+{{!page-basics}Client-server application programming guide}. Most of what you
+will learn here remains true there.
 
 {%wodoc:section class="docblock"%}
 {%wodoc:header%}
@@ -448,7 +474,8 @@ let parity =
 ]}
 
 Module [Tyxml_js.R] builds HTML from signals. The page is updated each time
-they change:
+they change. There is no virtual DOM: only the nodes that depend on the signal
+change.
 
 {@ocaml[
 let counter =
@@ -885,7 +912,14 @@ begins with its directory.
 Links and forms to these services are the same as above, but they do not leave
 the program: they call the function and replace the page. The URL changes in
 the address bar, and your variables and signals keep their values. A link
-with a wrong parameter, or to a page that does not exist, does not compile.
+with a wrong parameter, or to a service that is not defined, does not compile:
+
+{v
+F.a ~service:item [F.txt "Item 42"] "42"
+                                    ^^^^
+Error: This constant has type string but an expression was expected of type
+         int
+v}
 
 Open this program through a Web server: from the file system, the URL does not
 change. For example, with Ocsigen Server:
@@ -1072,15 +1106,51 @@ In the configuration of Ocsigen Server, put the two [<static>] lines in
 
 {%wodoc:section class="docblock"%}
 {%wodoc:header%}
+{1:server And with a server?}
+{%wodoc:end%}
+
+If one day you write the server too, you keep most of this code: Eliom's HTML,
+widgets, signals, links, forms and the functions that build the pages are the
+same in a {{!page-basics}client-server Eliom application}. The main change is
+that the server creates the services, with [Eliom.Service.create]. Client and
+server are then one single program. For example, function [show_posts] above does
+not change, and [get_posts] becomes a function of the server:
+
+{@ocaml[
+type%shared post = {id : int; title : string} [@@deriving json]
+
+(* A function of the server... *)
+let%rpc get_posts (user : int) : post list Lwt.t =
+  Lwt.return
+    [ {id = 1; title = Printf.sprintf "First post of user %d" user}
+    ; {id = 2; title = "Computed by the server"} ]
+
+(* ... called from the browser *)
+let%client show_posts user =
+  let* posts = get_posts user in
+  let show ({id; title} : post) =
+    F.li [F.txt (Printf.sprintf "%d. %s" id title)]
+  in
+  Lwt.return [F.ul (List.map show posts)]
+]}
+
+There is no URL, no JSON and no decoder to write, and the compiler checks the
+call. The functions that build your pages can also run on both sides.
+
+{%wodoc:end%}
+
+{%wodoc:section class="docblock"%}
+{%wodoc:header%}
 {1 Going further}
 {%wodoc:end%}
 
-- If one day you write the server too, you can keep this code: HTML, widgets,
-  signals and services are the same in a
-  {{!page-basics}client-server Eliom application}. Pages can then be generated
-  on both sides, and the client calls OCaml functions of the server directly.
 - To write only a server, read the
   {{!page-"basics-server"}Server-side website programming guide}.
+- A client-server application can also become an Android and iOS application,
+  with the same code: read {{!page-mobile}Mobile applications with Ocsigen}.
+- For an application in several languages,
+  {{:https://github.com/ocsigen/ocsigen-i18n}ocsigen-i18n} turns your
+  translations into OCaml functions. A missing translation stops the build.
 - Reference manuals: {{!/js_of_ocaml/page-index}Js_of_ocaml},
   {{!/tyxml/page-index}TyXML}, {{!/lwt/page-index}Lwt},
   {{!/eliom/page-index}Eliom} and

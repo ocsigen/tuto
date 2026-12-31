@@ -310,7 +310,7 @@ makes them 100% compatible with Lwt.
 
 If your database module is not Lwt-cooperative but is thread-safe (for
 preemptive threads), you can use the
-{!Lwt_preemptive.detach} function to make the blocking function be
+{{!/lwt.unix/Lwt_preemptive.detach}[Lwt_preemptive.detach]} function to make the blocking function be
 executed by a separate preemptive thread.
 
 {%wodoc:end%}

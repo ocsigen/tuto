@@ -339,7 +339,7 @@ links or forms towards external Web sites as if they were Eliom services.
 Use service {{!Eliom_service.static_dir}(Eliom_service.static_dir ())}
 to create links towards static files (see example below for images).
 
-Use service {!Eliom_service.reload_action} and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call {!Os_lib.reload} to reload the page and restart the client-side program.
+Use service {!Eliom_service.reload_action} and its variants to create links or forms towards the current URL (reload the page). From a client section, you can also call {{!/ocsigen-start.client/Os_lib.reload}[Os_lib.reload]} to reload the page and restart the client-side program.
 
 {{!/eliom/page-"server-services"}Full documentation about services}, {{!page-interaction}a tutorial about traditional service based Web programming}, API documentation of modules {!Eliom_service} and {!Eliom_registration}.
 
@@ -597,12 +597,12 @@ val fsth3 :
 Functions {{:https://ocsigen.org/js_of_ocaml/latest/js_of_ocaml-tyxml/Js_of_ocaml_tyxml/Tyxml_cast_sigs/module-type-OF/index.html}[Eliom_content.Html.To_dom.of_element], [Eliom_content.Html.To_dom.of_div], etc.}
 help to convert TyXML/Eliom_content nodes into the DOM/js_of_ocaml counterparts.
 
-Module {!Eliom_content.Html.Manip}
+Module {{!/eliom.client/Eliom_content.Html.Manip}[Eliom_content.Html.Manip]}
 allows direct manipulation of TyXML nodes without conversion (only for D nodes)
 (see for example
-{!Eliom_content.Html.Manip.appendChild},
-{!Eliom_content.Html.Manip.removeSelf}
-{!Eliom_content.Html.Manip.Class.add}).
+{{!/eliom.client/Eliom_content.Html.Manip.appendChild}[Eliom_content.Html.Manip.appendChild]},
+{{!/eliom.client/Eliom_content.Html.Manip.removeSelf}[Eliom_content.Html.Manip.removeSelf]}
+{{!/eliom.client/Eliom_content.Html.Manip.Class.add}[Eliom_content.Html.Manip.Class.add]}).
 
 
 {2 F or D}
@@ -773,7 +773,7 @@ In both cases (first request or RPC), the server returns the expected value, but
 Tip 1: You can avoid waiting for the RPC to return by using a spinner from Ocsigen Toolkit (see module {!Ot_spinner}). Thus, the client-side generated page will be displayed without delay.
 
 Tip 2: To delay the execution of a client fragment after the page is actually displayed, you might want to use function
-{!Ot_nodeready.nodeready} from Ocsigen Toolkit.
+{{!/ocsigen-toolkit.client/Ot_nodeready.nodeready}[Ot_nodeready.nodeready]} from Ocsigen Toolkit.
 
 Regardless of the construction used and their combination, there is
 only one communication from server to client, when the Web page is

@@ -31,6 +31,8 @@ at the {{:https://www.dailymotion.com/video/x82alm8}Be Sport social network} (av
 {{:https://play.google.com/store/apps/details?id=com.besport.www.mobile}Google Play Store} and {{:https://apps.apple.com/fr/app/be-sport/id1104216922}Apple app store}), or
 {{:https://ocsigen-1.inria.fr/ocsigen-start/demo/}Ocsigen Start's demo app}
 (available on {{:https://play.google.com/store/apps/details?id=com.osdemo.mobile}Google Play store}).
+For an example that runs only in the browser, take this
+{{:https://ocsigen.org/client-only-examples/}guided tour}.
 
 Ocsigen consists of several quite independent projects, all
 released as open source software on {{:https://github.com/ocsigen}Github}.

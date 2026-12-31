@@ -15,6 +15,11 @@ If you also write the server, read the
 Eliom, client and server can be one single program. Most of what you will
 learn here remains true there.
 
+To see what you can do, take this
+{{:https://ocsigen.org/client-only-examples/}guided tour}: nine pages to play
+with, each with its code. The tour itself is a client-side only program,
+published as static files.
+
 {%wodoc:section class="docblock"%}
 {%wodoc:header%}
 {1 What do I need?}

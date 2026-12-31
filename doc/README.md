@@ -92,9 +92,9 @@ the versions** for ocsigen.org and publishes the whole site to the project's
 **`gh-pages`** branch (served at `ocsigen.org/tuto/`), on every push to
 `master`:
 
-- builds `9.0/`, `8.0/` and `dev/`, each with a `index.html` redirect to its
-  first page (it replaces the page built from `index.mld`, which is the landing
-  page on ocaml.org only);
+- builds `9.0/`, `8.0/` and `dev/`. A version with an `index.mld` lands on
+  that overview page, as on ocaml.org; `8.0/`, which has none, gets an
+  `index.html` redirect to its first page;
 - builds `9.0/` with `--latest`, so that wodoc symlinks `latest` → `9.0` and
   writes the project-root files: the `index.html` redirect to `latest`, the
   `404.html` that sends a missing page to the index of its version, and

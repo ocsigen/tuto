@@ -149,7 +149,7 @@ references} in Eliom's manual.
 The [~persistent] parameter of {!Eliom.Reference.eref} now takes a JSON
 codec with the name, and the stored type must be annotated with
 [[@@deriving json]] (same for the [~json] parameter of
-[Eliom.State.create_persistent_table]):
+{!Eliom.State.create_persistent_table}):
 
 {@ocaml[
 type user_pref = { lang : string; theme : string } [@@deriving json]

@@ -858,7 +858,7 @@ Giving the focus to an element, or measuring its size, needs the element in
 the page. If the element is never inserted, the promise is fulfilled anyway
 when the user leaves the page, and the element stays in memory until then.
 When the application keeps pages in the history
-([Eliom.Client.push_history_dom]), this happens only when the page is
+({{!/eliom.client/Eliom.Client.push_history_dom}[Eliom.Client.push_history_dom]}), this happens only when the page is
 removed from it. If the element is removed and inserted again, call
 [nodeready] again.
 
